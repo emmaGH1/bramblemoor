@@ -56,6 +56,7 @@ type Session = {
 };
 
 const sessions = new Map<string, Session>();
+const errands: number[] = [];
 mkdirSync(DATA, { recursive: true });
 const STATE_FILE = join(DATA, "sessions.json");
 try {
@@ -411,6 +412,17 @@ Bun.serve({
         if (p === "/api/pem" && req.method === "POST") {
           const { text } = (await req.json()) as { text: string };
           if (!text?.trim() || s.busy.pem) return json_(view(s), set);
+          // Keep the house affordable: a few errands per visit, and a ceiling per hour for everyone.
+          const now = Date.now();
+          while (errands.length && now - errands[0] > 3600_000) errands.shift();
+          const mine = s.pem.filter((m) => m.from === "you").length;
+          if (mine >= 24 || errands.length >= 120) {
+            s.pem.push(say("you", text.trim().slice(0, 1200)));
+            s.pem.push(say("pem", "Forgive me. The staff have retired for the evening. Do ring again a little later."));
+            save();
+            return json_(view(s), set);
+          }
+          errands.push(now);
           await S.receipts.run(s.receipts, () => pemReply(s, text.trim().slice(0, 1200)));
           return json_(view(s), set);
         }
