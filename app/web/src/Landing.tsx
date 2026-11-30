@@ -78,12 +78,13 @@ function Hero() {
               </a>
             </div>
             <div className="mt-12 flex flex-wrap items-center gap-x-7 gap-y-3 text-[13px] text-muted">
-              <span className="font-mono text-[11px] tracking-[0.14em]">BELOW STAIRS, ALL REAL:</span>
-              <span>3 Fly Sprites</span>
-              <span className="text-faint hidden sm:inline">·</span>
-              <span>Meta Muse Spark connector</span>
-              <span className="text-faint hidden sm:inline">·</span>
-              <span>real checkpoint restores</span>
+              <span className="font-mono text-[11px] tracking-[0.14em] w-full sm:w-auto">BELOW STAIRS, ALL REAL</span>
+              {["3 Fly Sprites", "Meta connector", "real checkpoint restores"].map((t) => (
+                <span key={t} className="inline-flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-brass" />
+                  {t}
+                </span>
+              ))}
             </div>
           </div>
           <div className="relative self-end flex justify-center lg:justify-end">
