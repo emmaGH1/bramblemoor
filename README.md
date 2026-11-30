@@ -2,7 +2,7 @@
 
 **Your household of agents. They do your work. Then they go below stairs for supper and talk about you.**
 
-**[Try it →](https://bramblemoor-hall-b6zs2.sprites.app)** · **Watch the demo** (link coming) · **Code:** you're here
+**[Try it →](https://bramblemoor-hall-b6zs2.sprites.app)** · **[Watch the demo (1:38)](docs/bramblemoor-demo.mp4)** · **Code:** you're here
 
 Built for [Fly.io Hacksgiving 2026](https://fly.io/hacksgiving/). It runs on three Fly Sprites and uses the **Meta (Muse Spark) Sprites connector**.
 

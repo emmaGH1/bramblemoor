@@ -85,6 +85,17 @@ export async function checkpoints(name: string): Promise<Checkpoint[]> {
 }
 
 export async function checkpoint(name: string, comment: string): Promise<string> {
+  for (let i = 0; ; i++) {
+    try {
+      return await checkpointOnce(name, comment);
+    } catch (e) {
+      if (i >= 3) throw e;
+      await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
+    }
+  }
+}
+
+async function checkpointOnce(name: string, comment: string): Promise<string> {
   const r = await api(`/sprites/${name}/checkpoint`, { method: "POST", body: JSON.stringify({ comment }) });
   const text = await r.text();
   const m = text.match(/Checkpoint (v\d+) created/);

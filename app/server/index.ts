@@ -228,7 +228,7 @@ async function supper(s: Session, request: string, delivered: string) {
     sup.copyPath = copyPath;
     sup.leaked = true;
 
-    const excerpt: Excerpt = { sprite: BARN, path: "supper/minutes.md", start, end, lines: lines.slice(0, 4), flag: true };
+    const excerpt: Excerpt = { sprite: BARN, path: "supper/minutes.md", start, end: start + Math.min(4, lines.length) - 1, lines: lines.slice(0, 4), flag: true };
     const first = s.suppers.length === 1;
     s.morsel.push(say("morsel", first ? (s.dug ? X.MORSEL.openerAfterDig : X.MORSEL.opener) : X.MORSEL.again));
     s.morsel.push({ id: id(), from: "morsel", kind: "excerpt", excerpt, ts: Date.now() });
@@ -284,7 +284,7 @@ async function confront(s: Session) {
         sprite: MORSEL,
         path: sup.copyPath!.replace("~/", ""),
         start: 2,
-        end: 1 + sup.lines.length,
+        end: 1 + Math.min(4, sup.lines.length),
         lines: sup.lines.slice(0, 4),
         flag: true,
         note: "copy",
