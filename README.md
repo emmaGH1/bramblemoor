@@ -44,7 +44,7 @@ Built for [Fly.io Hacksgiving 2026](https://fly.io/hacksgiving/). **Connector: M
 | You see | What actually happens |
 |---|---|
 | Staff status lamps (awake, dozing, asleep) | Read live from the Sprites API for the three Sprites |
-| Pemberton's replies | Muse Spark through the **Meta Sprites connector**, called from `bellpull-upstairs`. The key lives in Fly's gateway; no Sprite holds it, and only Sprites named `bellpull-*` may use it |
+| Pemberton's replies to your own requests | Muse Spark through the **Meta Sprites connector**, called from `bellpull-upstairs`. The key lives in Fly's gateway; no Sprite holds it, and only Sprites named `bellpull-*` may use it |
 | Supper | The staff's lines are generated **on `bellpull-downstairs`** (it curls the connector itself) and appended to `~/supper/minutes.md` on that Sprite's disk |
 | Morsel's leak | A verbatim excerpt of that file, with real line numbers |
 | The cover-up | `POST /v1/sprites/bellpull-downstairs/checkpoint` before supper, then `POST …/checkpoints/{id}/restore` when you confront him. `RULES.md` is repainted and checkpointed again |
@@ -79,10 +79,18 @@ Built for [Fly.io Hacksgiving 2026](https://fly.io/hacksgiving/). **Connector: M
 ## Tests
 
 ```bash
-cd app && bun test     # 20 tests
+cd app && bun test     # 20 unit tests
+cd app && bun e2e.ts   # rings the live house, confronts Pemberton, checks both disks; saves evidence
 ```
 
 The tests cover the line numbers Morsel cites (in the minutes and in his copy), redaction through the keyhole, minutes disappearing after a restore, the exec stream decoder, retries while a Sprite wakes, the receipts, and checkpoint and restore parsing.
+
+## Known limits
+
+- **One household.** Every visitor shares the same downstairs Sprite, so a confrontation also rolls back any supper that happened after its checkpoint, including other visitors'. Your chats, leaks and receipts are your own.
+- **Restores aren't instant.** In our runs a restore took from about 2 to 50 seconds, depending on the platform at the time. Pemberton tells you he is "just checking downstairs" while it runs, and the Receipts show the real duration.
+- **A sleeping house wakes slowly.** After a long idle, the first supper can take around 30 seconds while the Sprites wake.
+- **The opening scene is scripted.** The thank-you email and its supper are written by hand so the first impression is reliable. Everything you ask for yourself is generated live.
 
 ## Run it yourself
 

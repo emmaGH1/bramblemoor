@@ -328,7 +328,12 @@ function Study({ st, send }: { st: State; send: (t: string) => void }) {
             <Bubble key={m.id} m={m} />
           ))}
           {st.busy.pem && <Typing who="pemberton" label="Pemberton is seeing to it" />}
-          {st.busy.restore && <Typing who="pemberton" label="Pemberton is just checking downstairs" />}
+          {st.busy.restore && (
+            <div>
+              <Typing who="pemberton" label="Pemberton is just checking downstairs" />
+              <div className="font-mono text-[11px] text-muted mt-1.5 ml-[50px]">restoring {SPRITES.downstairs} to the checkpoint taken before supper…</div>
+            </div>
+          )}
           <div ref={end} />
         </div>
       </div>
