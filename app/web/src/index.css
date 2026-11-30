@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-serif: "EB Garamond", Georgia, serif;
+
+  --color-ink: #1d1b18;
+  --color-ink-2: #4a453e;
+  --color-muted: #8c857a;
+  --color-faint: #b9b2a6;
+  --color-line: #ece6dc;
+  --color-line-2: #e2dbcf;
+  --color-paper: #fbf9f5;
+  --color-cream: #f5f0e7;
+  --color-wheat: #c9942f;
+  --color-wheat-soft: #f6ead2;
+  --color-cranberry: #b23a48;
+  --color-cranberry-soft: #f8e7e8;
+  --color-sage: #6f8a6a;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background: #efe6d6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* the backdrop: a field at dusk */
+.backdrop {
+  background:
+    radial-gradient(60% 50% at 15% 10%, rgba(255, 255, 255, 0.85), transparent 70%),
+    radial-gradient(45% 40% at 85% 0%, rgba(246, 200, 168, 0.55), transparent 70%),
+    radial-gradient(50% 45% at 90% 100%, rgba(231, 182, 90, 0.35), transparent 70%),
+    radial-gradient(55% 50% at 0% 100%, rgba(220, 196, 160, 0.6), transparent 70%),
+    linear-gradient(180deg, #f3ede3 0%, #ecdfcb 100%);
+}
+
+.orb {
+  background:
+    radial-gradient(circle at 35% 30%, #fffaf0 0%, rgba(255, 250, 240, 0) 38%),
+    radial-gradient(circle at 60% 65%, #e9a15a 0%, rgba(233, 161, 90, 0) 60%),
+    radial-gradient(circle at 50% 50%, #f3c97b 0%, #e8b05e 55%, #d98f4a 100%);
+  box-shadow:
+    0 0 40px 6px rgba(233, 176, 94, 0.35),
+    inset -6px -8px 18px rgba(170, 90, 40, 0.25);
+}
+
+.orb-breathe {
+  animation: breathe 5s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: saturate(1);
+  }
+  50% {
+    transform: scale(1.04);
+    filter: saturate(1.15);
+  }
+}
+
+.torn {
+  --t: 7px;
+  -webkit-mask:
+    conic-gradient(from 135deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--t) * 2) var(--t) repeat-x,
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--t)) no-repeat;
+  mask:
+    conic-gradient(from 135deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--t) * 2) var(--t) repeat-x,
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--t)) no-repeat;
+  padding-bottom: calc(var(--t) + 10px);
+}
+
+.redact {
+  background: repeating-linear-gradient(90deg, #d9d2c6 0 100%);
+  border-radius: 3px;
+}
+
+.fade-in {
+  animation: fadeIn 0.35s ease-out both;
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.dot-pulse span {
+  animation: dp 1.2s infinite ease-in-out;
+}
+.dot-pulse span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.dot-pulse span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes dp {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+.scroll-thin::-webkit-scrollbar {
+  width: 8px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: #e4ddd1;
+  border-radius: 8px;
+}
+
+.glow-wheat {
+  box-shadow: 0 0 0 3px rgba(201, 148, 47, 0.18);
+}
