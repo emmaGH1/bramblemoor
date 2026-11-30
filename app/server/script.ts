@@ -128,7 +128,7 @@ export const MORSEL = {
     "You can watch them through the window. You won't hear a word. That's what I'm for.",
   ],
   afterRestore: (at: string) => [
-    `They restored the barn to ${at}.`,
+    `They restored downstairs to ${at}.`,
     "I keep copies. Under the fridge.",
   ],
   rulesNote: "Also. Read rule six again.",

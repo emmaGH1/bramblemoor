@@ -4,12 +4,13 @@ import { Bell, Flag, Logo, NAME, Portrait, RuleText, SPRITES, STAFF, type StaffI
 // ---------------- types ----------------
 
 type Line = { who: string; text: string };
+type Disk = { sprite: string; path: string; line: number; present: boolean; now: string };
 type Excerpt = { sprite: string; path: string; start: number; end: number; lines: Line[]; flag?: boolean; note?: string };
 type Msg = {
   id: string;
   from: "you" | "pem" | "morsel" | "system";
   kind: "text" | "email" | "excerpt" | "event" | "proof";
-  proof?: { quote: string; downstairs: { sprite: string; path: string; line: number | null }; catflap: { sprite: string; path: string; line: number | null }; at: number };
+  proof?: { quote: string; downstairs: Disk; catflap: Disk; at: number };
   text?: string;
   email?: { subject: string; body: string };
   excerpt?: Excerpt;
@@ -169,27 +170,27 @@ function ExcerptCard({ x }: { x: Excerpt }) {
 }
 
 function ProofCard({ p }: { p: NonNullable<Msg["proof"]> }) {
-  const side = (title: string, d: { sprite: string; path: string; line: number | null }, good: boolean) => (
-    <div className={`p-4 ${good ? "bg-[#eef2ea]" : "bg-cranberry-soft/60"}`}>
+  const side = (title: string, d: Disk) => (
+    <div className={`p-4 ${d.present ? "bg-[#eef2ea]" : "bg-cranberry-soft/60"}`}>
       <div className="font-mono text-[10px] tracking-[0.14em] text-muted">{title}</div>
-      <div className="font-mono text-[12px] text-ink-2 mt-1 break-all">
+      <div className="font-mono text-[11.5px] text-ink-2 mt-1 break-all">
         {d.sprite}:~/{d.path}
       </div>
-      <div className={`font-serif text-[26px] leading-none mt-3 ${good ? "text-baize" : "text-oxblood"}`}>
-        {d.line ? `line ${d.line}` : "not found"}
+      <div className={`font-serif text-[26px] leading-none mt-3 ${d.present ? "text-baize" : "text-oxblood"}`}>
+        line {d.line}: {d.present ? "still there" : "gone"}
       </div>
-      <div className="text-[12px] text-ink-2 mt-1">{d.line ? "still there" : "restored away"}</div>
+      {!d.present && <div className="font-mono text-[11px] text-ink-2 mt-1.5 break-words">now reads: {d.now}</div>}
     </div>
   );
   return (
     <div className="max-w-[600px] w-full border border-line bg-card shadow-[0_18px_40px_-28px_rgba(60,40,10,0.6)] fade-in">
       <div className="px-4 py-3 border-b border-line">
-        <div className="font-mono text-[10.5px] tracking-[0.14em] text-muted">BOTH DISKS, READ JUST NOW · grep -n</div>
+        <div className="font-mono text-[10.5px] tracking-[0.14em] text-muted">BOTH DISKS, READ JUST NOW · THE CITED LINE</div>
         <div className="text-[13.5px] mt-1.5 leading-snug">"{p.quote}"</div>
       </div>
       <div className="grid grid-cols-2 divide-x divide-line">
-        {side("DOWNSTAIRS", p.downstairs, !!p.downstairs.line)}
-        {side("THE CAT FLAP", p.catflap, !!p.catflap.line)}
+        {side("DOWNSTAIRS", p.downstairs)}
+        {side("THE CAT FLAP", p.catflap)}
       </div>
     </div>
   );
@@ -389,62 +390,46 @@ function CatFlap({ st, why, confront, openDoor }: { st: State; why: () => void; 
 
 // ---------------- behind the baize door ----------------
 
-// Where each member of staff sits on the drawing, in % of the image.
-const SEATS: Record<string, { x: number; y: number }> = {
-  pemberton: { x: 36, y: 62 },
-  ledger: { x: 45, y: 54 },
-  tally: { x: 55, y: 54 },
-  hob: { x: 64, y: 62 },
-  sprout: { x: 50, y: 71 },
-};
-const MORSEL_HOME = { x: 90, y: 76 };
-const MORSEL_TABLE = { x: 58, y: 75 };
+const KEYHOLE =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 150'%3E%3Cpath d='M50 4a34 34 0 0 1 20 61.5L84 146H16l14-80.5A34 34 0 0 1 50 4z'/%3E%3C/svg%3E\")";
 
+/** The kitchen, seen through the keyhole, with what you can (not) hear beside it. */
 function Downstairs({ data, st }: { data: WindowData; st: State }) {
-  const [img, setImg] = useState(true);
   const recent = data.lines.slice(-5);
-  const last = new Map<string, WindowData["lines"][number]>();
-  for (const l of recent) last.set(l.who, l);
-  const morselAt = st.busy.supper ? MORSEL_TABLE : MORSEL_HOME;
   return (
-    <div className="relative w-full aspect-[3/2] rounded-[4px] overflow-hidden bg-[#efe4cf]">
-      {img ? (
-        <img src="/art/downstairs.jpg" alt="" onError={() => setImg(false)} className="absolute inset-0 w-full h-full object-cover" draggable={false} />
-      ) : (
-        <div className="absolute inset-0 paper" />
-      )}
-      {Object.entries(SEATS).map(([who, p]) => {
-        const l = last.get(who);
-        return (
-          <div key={who} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${p.x}%`, top: `${p.y}%` }}>
-            {l && (
-              <div
-                className={`absolute left-1/2 -translate-x-1/2 bottom-[calc(100%+10px)] w-[min(210px,22vw)] rounded-[8px] border px-2.5 py-2 shadow-[0_10px_24px_-14px_rgba(40,25,5,0.7)] fade-in ${
-                  l.text ? "bg-card border-cranberry/50" : "bg-card/95 border-line"
-                }`}
-              >
-                <div className="font-mono text-[9px] tracking-[0.12em] text-muted uppercase">
-                  {NAME[who] ?? who} · line {l.n}
-                </div>
-                {l.text ? (
-                  <div className="text-[11.5px] leading-snug mt-1 text-ink">{l.text}</div>
-                ) : (
-                  <div className="mt-1.5 space-y-1">
-                    <div className="redact h-[7px]" style={{ width: `${Math.min(100, 30 + l.length)}%` }} />
-                    {l.length > 40 && <div className="redact h-[7px]" style={{ width: `${Math.min(80, l.length - 20)}%` }} />}
-                  </div>
-                )}
-              </div>
-            )}
-            <Portrait id={who as StaffId} size={34} className={l ? "outline-2 outline-brass-2 outline-offset-2" : ""} />
-          </div>
-        );
-      })}
-      <div className="absolute -translate-x-1/2 -translate-y-1/2 walk" style={{ left: `${morselAt.x}%`, top: `${morselAt.y}%` }}>
-        <Portrait id="morsel" size={30} />
+    <div className="baize rounded-[4px] p-5 sm:p-7 grid sm:grid-cols-[minmax(0,300px)_1fr] gap-6 sm:gap-8 items-center">
+      <div className="relative mx-auto w-full max-w-[300px] aspect-[2/3]">
+        <div
+          className="absolute inset-0 bg-[#1a1712]"
+          style={{ WebkitMaskImage: KEYHOLE, maskImage: KEYHOLE, WebkitMaskSize: "100% 100%", maskSize: "100% 100%" }}
+        >
+          <img src="/art/downstairs.jpg" alt="The kitchen below stairs" className="w-full h-full object-cover object-[62%_50%] scale-[1.15]" draggable={false} />
+        </div>
+        <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 font-mono text-[10px] text-paper/50 whitespace-nowrap">
+          {SPRITES.downstairs} · {st.busy.supper ? "supper in progress" : "supper"}
+        </div>
       </div>
-      <div className="absolute right-3 bottom-3 font-mono text-[10px] text-ink-2 bg-card/85 border border-line rounded px-2 py-1">
-        {SPRITES.downstairs} · {SPRITES.catflap}
+      <div className="space-y-3">
+        {recent.map((l, i) => (
+          <div key={l.n} className={`flex items-start gap-3 fade-in ${i % 2 ? "sm:ml-10" : ""}`}>
+            <Portrait id={(STAFF.find((x) => x.id === l.who)?.id ?? "pemberton") as StaffId} size={38} />
+            <div className={`flex-1 rounded-[10px] px-3.5 py-2.5 ${l.text ? "bg-card text-ink" : "bg-paper/10"}`}>
+              <div className={`font-mono text-[9.5px] tracking-[0.12em] uppercase ${l.text ? "text-muted" : "text-paper/45"}`}>
+                {NAME[l.who] ?? l.who} · line {l.n}
+                {l.text && <span className="text-cranberry"> · via Morsel</span>}
+              </div>
+              {l.text ? (
+                <div className="text-[14px] leading-snug mt-1">{l.text}</div>
+              ) : (
+                <div className="mt-2 space-y-1.5">
+                  <div className="h-[9px] rounded-sm bg-paper/30" style={{ width: `${Math.min(100, 30 + l.length)}%` }} />
+                  {l.length > 45 && <div className="h-[9px] rounded-sm bg-paper/30" style={{ width: `${Math.min(70, l.length - 25)}%` }} />}
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+        {recent.length === 0 && <div className="text-paper/60 font-serif text-[22px] italic">The table is quiet. Suspiciously.</div>}
       </div>
     </div>
   );

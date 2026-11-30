@@ -25,7 +25,9 @@ Built for [Fly.io Hacksgiving 2026](https://fly.io/hacksgiving/). **Connector: M
 3. **The cat talks.** Morsel slides you the minutes, cited by Sprite, file and line number. He isn't doing it for you. Pemberton ate his deviled egg, and it was labelled. There was a flag.
 4. **The cover-up.** Confront Pemberton and the staff **restore the downstairs Sprite to the checkpoint taken just before supper**. The minutes are gone, and the House Rules on the wall have been repainted: *"All Staff are equal, but awake Staff are more equal than others."* Pemberton has no idea what you mean. Morsel kept a copy on **his own Sprite**.
 
-![The study](docs/screenshots/study.png)
+![The Baize Door: the kitchen through the keyhole, every line redacted except what Morsel leaked](docs/screenshots/baize-door.png)
+
+![After the cover-up: the cited line is gone downstairs and still in Morsel's copy, with every call on the receipt](docs/screenshots/proof.png)
 
 ## Try it yourself (60 seconds)
 
@@ -33,7 +35,8 @@ Built for [Fly.io Hacksgiving 2026](https://fly.io/hacksgiving/). **Connector: M
 2. Wait for the red badge on **The Cat Flap**. Morsel's excerpt quotes the staff discussing **your** request, and gives the file and line numbers.
 3. Open **The Baize Door**. Everything is redacted except what Morsel leaked.
 4. Press **Confront Pemberton**, then look again. The lines are gone, the counter drops, and the rules have changed.
-5. Open **Receipts**. Every Sprites and gateway call your evening caused is listed, with its timing and result, including the restore.
+5. Morsel then reads **both disks** for you: the cited line is gone from `bellpull-downstairs` and still at a numbered line on `bellpull-catflap`.
+6. Open **Receipts**. Every Sprites and gateway call your evening caused is listed, with its timing and result, including the restore.
 
 ## What's real
 
@@ -45,9 +48,10 @@ Built for [Fly.io Hacksgiving 2026](https://fly.io/hacksgiving/). **Connector: M
 | Morsel's leak | A verbatim excerpt of that file, with real line numbers |
 | The cover-up | `POST /v1/sprites/bellpull-downstairs/checkpoint` before supper, then `POST …/checkpoints/{id}/restore` when you confront him. `RULES.md` is repainted and checkpointed again |
 | Morsel's copy | A file in `~/under-the-fridge/` on `bellpull-catflap`. A restore of downstairs can't reach another Sprite's disk |
+| Both disks | After the restore, the server reads the exact cited line on both Sprites (`sed -n`) and shows the result |
 | Receipts | Every call above, logged per visit with timing and response ([sample](docs/evidence/receipts-sample.json)) |
 
-Evidence from a real evening is in [`docs/evidence/`](docs/evidence).
+Evidence from real evenings is in [`docs/evidence/`](docs/evidence): end-to-end runs against the live house (`cd app && bun e2e.ts`) and the receipts from the evening recorded for the film.
 
 ## How it's built
 
@@ -74,10 +78,10 @@ Evidence from a real evening is in [`docs/evidence/`](docs/evidence).
 ## Tests
 
 ```bash
-cd app && bun test     # 18 tests
+cd app && bun test     # 20 tests
 ```
 
-The tests cover the line numbers Morsel cites, redaction through the keyhole, minutes disappearing after a restore, the exec stream decoder, retries while a Sprite wakes, the receipts, and checkpoint and restore parsing.
+The tests cover the line numbers Morsel cites (in the minutes and in his copy), redaction through the keyhole, minutes disappearing after a restore, the exec stream decoder, retries while a Sprite wakes, the receipts, and checkpoint and restore parsing.
 
 ## Run it yourself
 

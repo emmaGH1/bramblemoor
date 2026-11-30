@@ -358,7 +358,7 @@ function OnFly() {
           <div>
             <span className="text-oxblood">POST</span> …/checkpoints/v3/restore
           </div>
-          <div className="text-muted pl-4">→ minutes gone in ~3 s</div>
+          <div className="text-muted pl-4">→ the minutes are gone</div>
           <div>
             <span className="text-baize">POST</span> /v1/sprites/{SPRITES.catflap}/exec
           </div>

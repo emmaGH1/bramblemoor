@@ -16,12 +16,13 @@ const DATA = process.env.BRAMBLE_DATA ?? join(import.meta.dir, "../.data");
 
 // ---------------- types & state ----------------
 
+type Disk = { sprite: string; path: string; line: number; present: boolean; now: string };
 type Excerpt = { sprite: string; path: string; start: number; end: number; lines: X.Line[]; flag?: boolean; note?: string };
 type Msg = {
   id: string;
   from: "you" | "pem" | "morsel" | "system";
   kind: "text" | "email" | "excerpt" | "event" | "proof";
-  proof?: { quote: string; downstairs: { sprite: string; path: string; line: number | null }; catflap: { sprite: string; path: string; line: number | null }; at: number };
+  proof?: { quote: string; downstairs: Disk; catflap: Disk; at: number };
   text?: string;
   email?: { subject: string; body: string };
   excerpt?: Excerpt;
@@ -103,14 +104,20 @@ async function ensureHouse() {
 // ---------------- staff status (live from Sprites API) ----------------
 
 let statusCache: { at: number; data: any } = { at: 0, data: null };
+let refreshing: Promise<any> | null = null;
+function refreshStatus() {
+  if (!refreshing)
+    refreshing = fetchStatus()
+      .then((d) => d)
+      .catch(() => statusCache.data)
+      .finally(() => (refreshing = null));
+  return refreshing;
+}
+/** Answer from cache at once; the Sprites API can be slow, so status is refreshed in the background. */
 async function staffStatus() {
-  if (Date.now() - statusCache.at < 4000 && statusCache.data) return statusCache.data;
-  try {
-    return await fetchStatus();
-  } catch (e) {
-    if (statusCache.data) return statusCache.data;
-    throw e;
-  }
+  if (!statusCache.data) return (await refreshStatus()) ?? { sprites: {}, checkpoints: [], connector: { provider: "meta", id: CONNECTION, model: MODEL } };
+  if (Date.now() - statusCache.at > 4000) refreshStatus();
+  return statusCache.data;
 }
 async function fetchStatus() {
   const [hall, barn, morsel, cps] = await Promise.all([S.info(HALL), S.info(BARN), S.info(MORSEL), S.checkpoints(BARN)]);
@@ -313,13 +320,17 @@ async function confront(s: Session) {
     s.morsel.push(say("morsel", X.MORSEL.rulesNote));
     s.unreadMorsel += 4;
     save();
-    // Proof: read both disks right now and look for the same sentence.
-    const quote = sup.lines.find((l) => l.who === "pemberton")?.text ?? sup.lines[0].text;
-    const q = S.b64(quote);
-    const grep = (path: string) => `Q=$(echo '${q}' | base64 -d); ${S.emit(`grep -n -F -- "$Q" ${path} || true`)}`;
-    const [down, cat] = await Promise.all([
-      S.exec(BARN, grep(MINUTES), 4, "search downstairs minutes for the leaked sentence"),
-      S.exec(MORSEL, grep(sup.copyPath!), 4, "search Morsel's copy for the same sentence"),
+    // Proof: read the exact cited line on both disks, right now.
+    const li = Math.max(0, sup.lines.findIndex((l) => l.who === "pemberton"));
+    const quote = sup.lines[li].text;
+    const want = `${sup.lines[li].who}: ${quote}`;
+    const downAt = sup.start + li;
+    const catAt = (sup.copyStart ?? 4) + li;
+    const read = (path: string, n: number) => S.emit(`sed -n '${n}p' ${path}`);
+    const [down, cat, downLen] = await Promise.all([
+      S.exec(BARN, read(MINUTES, downAt), 4, `read line ${downAt} of downstairs supper/minutes.md`),
+      S.exec(MORSEL, read(sup.copyPath!, catAt), 4, `read line ${catAt} of Morsel's copy`),
+      S.exec(BARN, S.emit(`wc -l < ${MINUTES}`), 4, "count lines downstairs now"),
     ]);
     s.morsel.push({
       id: id(),
@@ -327,8 +338,8 @@ async function confront(s: Session) {
       kind: "proof",
       proof: {
         quote,
-        downstairs: { sprite: BARN, path: "supper/minutes.md", line: M.grepLine(down) },
-        catflap: { sprite: MORSEL, path: sup.copyPath!.replace("~/", ""), line: M.grepLine(cat) },
+        downstairs: { sprite: BARN, path: "supper/minutes.md", line: downAt, present: down.trim() === want, now: down.trim() || `(the file now ends at line ${downLen.trim()})` },
+        catflap: { sprite: MORSEL, path: sup.copyPath!.replace("~/", ""), line: catAt, present: cat.trim() === want, now: cat.trim() },
         at: Date.now(),
       },
       ts: Date.now(),
@@ -454,4 +465,5 @@ Bun.serve({
 ensureHouse()
   .then(() => console.log("house is laid"))
   .catch((e) => console.error("ensureHouse failed", e));
-console.log(`Bramblemoor on :${PORT}`);
+console.log(`Bellpull on :${PORT}`);
+refreshStatus(); // warm the Sprites API connection before the first visitor asks
