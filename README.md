@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://bellpull-upstairs-b6zs2.sprites.app"><b>Try it →</b></a> ·
   <a href="https://bellpull-upstairs-b6zs2.sprites.app/evening"><b>Read a recorded evening</b></a> ·
-  <a href="https://bellpull-upstairs-b6zs2.sprites.app/film/bellpull.mp4"><b>Watch the film (1:58)</b></a> ·
+  <a href="https://github.com/emmaGH1/bellpull/releases/tag/film"><b>Watch the film (1:58)</b></a> ·
   <a href="#run-it-yourself"><b>Run it yourself</b></a>
 </p>
 
