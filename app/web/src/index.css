@@ -3,21 +3,25 @@
 @theme {
   --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
-  --font-serif: "EB Garamond", Georgia, serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
 
-  --color-ink: #1d1b18;
-  --color-ink-2: #4a453e;
-  --color-muted: #8c857a;
-  --color-faint: #b9b2a6;
-  --color-line: #ece6dc;
-  --color-line-2: #e2dbcf;
-  --color-paper: #fbf9f5;
-  --color-cream: #f5f0e7;
-  --color-wheat: #c9942f;
-  --color-wheat-soft: #f6ead2;
+  --color-ink: #1c1915;
+  --color-ink-2: #4b443a;
+  --color-muted: #8a8172;
+  --color-faint: #b8ad9b;
+  --color-line: #e5dccb;
+  --color-line-2: #d8ccb6;
+  --color-paper: #f5efe4;
+  --color-paper-2: #efe6d6;
+  --color-card: #fffdf8;
+  --color-baize: #2f4a3a;
+  --color-baize-2: #233a2d;
+  --color-baize-3: #3c5b48;
+  --color-brass: #b48a3c;
+  --color-brass-2: #d9b56a;
+  --color-oxblood: #8e2f2f;
   --color-cranberry: #b23a48;
-  --color-cranberry-soft: #f8e7e8;
-  --color-sage: #6f8a6a;
+  --color-cranberry-soft: #f6e4e2;
 }
 
 html,
@@ -30,43 +34,50 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   color: var(--color-ink);
-  background: #efe6d6;
+  background: var(--color-paper);
   -webkit-font-smoothing: antialiased;
 }
 
-/* the backdrop: a field at dusk */
-.backdrop {
-  background:
-    radial-gradient(60% 50% at 15% 10%, rgba(255, 255, 255, 0.85), transparent 70%),
-    radial-gradient(45% 40% at 85% 0%, rgba(246, 200, 168, 0.55), transparent 70%),
-    radial-gradient(50% 45% at 90% 100%, rgba(231, 182, 90, 0.35), transparent 70%),
-    radial-gradient(55% 50% at 0% 100%, rgba(220, 196, 160, 0.6), transparent 70%),
-    linear-gradient(180deg, #f3ede3 0%, #ecdfcb 100%);
+/* a whisper of paper grain */
+.paper {
+  background-color: var(--color-paper);
+  background-image:
+    radial-gradient(rgba(120, 90, 40, 0.05) 1px, transparent 1px),
+    radial-gradient(rgba(120, 90, 40, 0.035) 1px, transparent 1px);
+  background-size: 3px 3px, 7px 7px;
+  background-position: 0 0, 1px 2px;
 }
 
-.orb {
-  background:
-    radial-gradient(circle at 35% 30%, #fffaf0 0%, rgba(255, 250, 240, 0) 38%),
-    radial-gradient(circle at 60% 65%, #e9a15a 0%, rgba(233, 161, 90, 0) 60%),
-    radial-gradient(circle at 50% 50%, #f3c97b 0%, #e8b05e 55%, #d98f4a 100%);
+/* green baize: the door between upstairs and downstairs */
+.baize {
+  background-color: var(--color-baize);
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1px);
+  background-size: 3px 3px, 5px 5px;
+  background-position: 0 0, 1px 1px;
+}
+
+.morris {
+  background-image: url("/art/strawberry-thief.jpg");
+  background-size: 820px auto;
+  background-repeat: repeat;
+}
+
+/* gilt frame for portraits */
+.gilt {
+  padding: 5px;
+  background: linear-gradient(145deg, #e8cf8e, #a37a2f 40%, #e3c27a 60%, #8a6424);
   box-shadow:
-    0 0 40px 6px rgba(233, 176, 94, 0.35),
-    inset -6px -8px 18px rgba(170, 90, 40, 0.25);
+    0 1px 0 rgba(255, 255, 255, 0.4) inset,
+    0 6px 18px -8px rgba(60, 40, 10, 0.55);
 }
-
-.orb-breathe {
-  animation: breathe 5s ease-in-out infinite;
+.gilt > * {
+  box-shadow: inset 0 0 0 2px rgba(40, 25, 5, 0.35);
 }
-@keyframes breathe {
-  0%,
-  100% {
-    transform: scale(1);
-    filter: saturate(1);
-  }
-  50% {
-    transform: scale(1.04);
-    filter: saturate(1.15);
-  }
+.gilt-thin {
+  padding: 2px;
+  background: linear-gradient(145deg, #e8cf8e, #a37a2f 45%, #e3c27a 65%, #8a6424);
 }
 
 .torn {
@@ -81,21 +92,62 @@ body {
 }
 
 .redact {
-  background: repeating-linear-gradient(90deg, #d9d2c6 0 100%);
-  border-radius: 3px;
+  background: #2a2520;
+  border-radius: 2px;
+  opacity: 0.82;
 }
 
 .fade-in {
-  animation: fadeIn 0.35s ease-out both;
+  animation: fadeIn 0.4s ease-out both;
 }
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(5px);
   }
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+.ring {
+  animation: ring 0.9s ease-in-out;
+  transform-origin: 50% 0;
+}
+@keyframes ring {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  15% {
+    transform: rotate(14deg);
+  }
+  30% {
+    transform: rotate(-12deg);
+  }
+  45% {
+    transform: rotate(9deg);
+  }
+  60% {
+    transform: rotate(-6deg);
+  }
+  75% {
+    transform: rotate(3deg);
+  }
+}
+
+.sway {
+  animation: sway 6s ease-in-out infinite;
+  transform-origin: 50% 0;
+}
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-1.2deg);
+  }
+  50% {
+    transform: rotate(1.2deg);
   }
 }
 
@@ -123,10 +175,17 @@ body {
   width: 8px;
 }
 .scroll-thin::-webkit-scrollbar-thumb {
-  background: #e4ddd1;
+  background: #ddd2bf;
   border-radius: 8px;
 }
 
-.glow-wheat {
-  box-shadow: 0 0 0 3px rgba(201, 148, 47, 0.18);
+.walk {
+  transition:
+    left 1.6s cubic-bezier(0.45, 0, 0.2, 1),
+    top 1.6s cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+.serif-italic {
+  font-family: var(--font-serif);
+  font-style: italic;
 }

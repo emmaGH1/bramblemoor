@@ -3,10 +3,11 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import * as S from "./sprites";
 import { complete, json, CONNECTION, MODEL } from "./llm";
 import * as X from "./script";
+import * as M from "./minutes";
 
-const BARN = "bramblemoor-barn";
-const MORSEL = "bramblemoor-morsel";
-const HALL = "bramblemoor-hall";
+const BARN = process.env.DOWNSTAIRS ?? "bellpull-downstairs";
+const MORSEL = process.env.CATFLAP ?? "bellpull-catflap";
+const HALL = process.env.UPSTAIRS ?? "bellpull-upstairs";
 const MINUTES = "~/supper/minutes.md";
 const RULES_PATH = "~/RULES.md";
 const PORT = Number(process.env.PORT ?? 8080);
@@ -19,7 +20,8 @@ type Excerpt = { sprite: string; path: string; start: number; end: number; lines
 type Msg = {
   id: string;
   from: "you" | "pem" | "morsel" | "system";
-  kind: "text" | "email" | "excerpt" | "event";
+  kind: "text" | "email" | "excerpt" | "event" | "proof";
+  proof?: { quote: string; downstairs: { sprite: string; path: string; line: number | null }; catflap: { sprite: string; path: string; line: number | null }; at: number };
   text?: string;
   email?: { subject: string; body: string };
   excerpt?: Excerpt;
@@ -35,6 +37,7 @@ type Supper = {
   leaked: boolean;
   restored: boolean;
   copyPath?: string;
+  copyStart?: number;
 };
 type Session = {
   pem: Msg[];
@@ -48,6 +51,7 @@ type Session = {
   suppers: Supper[];
   busy: { pem: boolean; supper: boolean; restore: boolean };
   toast?: { text: string; ts: number };
+  receipts: S.Receipt[];
 };
 
 const sessions = new Map<string, Session>();
@@ -56,7 +60,7 @@ const STATE_FILE = join(DATA, "sessions.json");
 try {
   if (existsSync(STATE_FILE)) {
     const raw = JSON.parse(readFileSync(STATE_FILE, "utf8"));
-    for (const [k, v] of Object.entries(raw)) sessions.set(k, { ...(v as Session), busy: { pem: false, supper: false, restore: false } });
+    for (const [k, v] of Object.entries(raw)) sessions.set(k, { receipts: [], ...(v as Session), busy: { pem: false, supper: false, restore: false } });
   }
 } catch {}
 let saveTimer: any;
@@ -75,6 +79,7 @@ function fresh(): Session {
     dug: false,
     suppers: [],
     busy: { pem: false, supper: false, restore: false },
+    receipts: [],
   };
 }
 
@@ -147,6 +152,8 @@ async function pemReply(s: Session, text: string) {
       return;
     }
 
+    const prep = prepareSupper(s, text);
+    prep.catch(() => {});
     let work: { subject?: string; body: string };
     let aside: string;
     if (X.isThankYou(text)) {
@@ -172,7 +179,7 @@ async function pemReply(s: Session, text: string) {
     s.lastAside = aside;
     s.lastAsideRequest = text;
     // Supper happens below stairs, whether or not anyone is listening.
-    supper(s, text, `${work.body.slice(0, 400)} / ${aside}`).catch((e) => console.error("supper failed", e));
+    supper(s, text, `${work.body.slice(0, 400)} / ${aside}`, prep).catch((e) => console.error("supper failed", e));
   } catch (e: any) {
     console.error(e);
     s.pem.push(say("pem", "Forgive me, the line to the kitchen is down. Would you try that again?"));
@@ -184,7 +191,20 @@ async function pemReply(s: Session, text: string) {
 
 // ---------------- Harvest Supper (on the barn Sprite) ----------------
 
-async function supper(s: Session, request: string, delivered: string) {
+/** Repaint the rules and checkpoint downstairs while Pemberton is still writing his reply. */
+function prepareSupper(s: Session, request: string) {
+  return (async () => {
+    // A new visitor gets the rules as originally painted.
+    if (!s.suppers.some((x) => x.restored)) await S.writeFile(BARN, RULES_PATH, X.rulesFile(X.RULES), false, "repaint RULES.md as originally written");
+    // Checkpoint downstairs BEFORE the minutes are written, so the staff can deny everything later.
+    const at = Date.now();
+    const cp = await S.checkpoint(BARN, `before supper · ${request.slice(0, 48)}`);
+    statusCache.at = 0;
+    return { cp, at };
+  })();
+}
+
+async function supper(s: Session, request: string, delivered: string, prep: Promise<{ cp: string; at: number }>) {
   s.busy.supper = true;
   save();
   try {
@@ -196,27 +216,24 @@ async function supper(s: Session, request: string, delivered: string) {
       const out = json<{ lines: X.Line[] }>(
         await complete([{ role: "user", content: X.supperPrompt(request, delivered) }], { on: BARN, effort: "low" }),
       );
-      lines = out.lines
-        .filter((l) => l && l.who && l.text)
-        .slice(0, 5)
-        .map((l) => ({ who: String(l.who).toLowerCase().replace(/[^a-z]/g, ""), text: String(l.text).trim() }));
+      lines = M.tidyLines(out.lines);
     }
 
-    // A new visitor gets the rules as originally painted.
-    if (!s.suppers.some((x) => x.restored)) await S.writeFile(BARN, RULES_PATH, X.rulesFile(X.RULES));
-    // Checkpoint the barn BEFORE the minutes are written, so the staff can deny everything later.
-    const at = Date.now();
-    const cp = await S.checkpoint(BARN, `before supper · ${request.slice(0, 48)}`);
-    statusCache.at = 0;
-
-    const before = Number((await S.exec(BARN, S.emit(`wc -l < ${MINUTES}`))).trim() || "0");
-    const block =
-      `\n## ${hhmm(at)} · re: “${request.replace(/\n/g, " ").slice(0, 80)}”\n` +
-      lines.map((l) => `${l.who}: ${l.text}`).join("\n") +
-      "\n";
-    await S.writeFile(BARN, MINUTES, block, true);
-    const start = before + 3; // blank line + header line, then the first spoken line
-    const end = start + lines.length - 1;
+    const { cp, at } = await prep;
+    // Append the minutes and learn where they landed, in one call.
+    const draft = M.supperBlock(0, hhmm(at), request, lines);
+    const before = Number(
+      (
+        await S.exec(
+          BARN,
+          `B=$(wc -l < ${MINUTES}); echo '${S.b64(draft.block)}' | base64 -d >> ${MINUTES}; ${S.emit("echo $B")}`,
+          1,
+          `append ${lines.length} lines to supper/minutes.md`,
+        )
+      ).trim() || "0",
+    );
+    const { start, end } = M.supperBlock(before, hhmm(at), request, lines);
+    const block = draft.block;
 
     const sup: Supper = { request, checkpoint: cp, checkpointAt: at, start, end, lines, leaked: false, restored: false };
     s.suppers.push(sup);
@@ -224,8 +241,10 @@ async function supper(s: Session, request: string, delivered: string) {
     // Morsel takes a copy and slides it under the door.
     await sleep(1500);
     const copyPath = `~/under-the-fridge/minutes-${hhmm(at).replace(":", "")}-${s.suppers.length}.md`;
-    await S.writeFile(MORSEL, copyPath, `# copied from ${BARN}:supper/minutes.md lines ${start}-${end}\n${block}`);
+    const copy = M.morselCopy(BARN, start, end, block, lines.length);
+    await S.writeFile(MORSEL, copyPath, copy.content, false, `Morsel copies lines ${start}-${end} to ${copyPath}`);
     sup.copyPath = copyPath;
+    sup.copyStart = copy.start;
     sup.leaked = true;
 
     const excerpt: Excerpt = { sprite: BARN, path: "supper/minutes.md", start, end: start + Math.min(4, lines.length) - 1, lines: lines.slice(0, 4), flag: true };
@@ -251,7 +270,7 @@ async function confront(s: Session) {
     s.pem.push(say("pem", X.PEM_DENIAL_AGAIN));
     return;
   }
-  const clean = quote.replace(/^[\s"'“”]+|[\s"'“”.]+$/g, "");
+  const clean = M.cleanQuote(quote);
   s.pem.push(say("you", `Did you really say “${clean}” at supper?`));
   s.busy.restore = true;
   save();
@@ -259,7 +278,7 @@ async function confront(s: Session) {
     // Restore the barn to the checkpoint taken before supper. The minutes are now gone.
     await S.restore(BARN, sup.checkpoint);
     // Quietly amend the House Rules, and checkpoint that as the new normal.
-    await S.writeFile(BARN, "~/RULES.md", X.rulesFile(X.RULES_AMENDED));
+    await S.writeFile(BARN, "~/RULES.md", X.rulesFile(X.RULES_AMENDED), false, "repaint RULES.md (amended)");
     await S.checkpoint(BARN, "house rules (amended)");
     statusCache.at = 0;
     for (const x of s.suppers) if (x.checkpointAt >= sup.checkpointAt) x.restored = true;
@@ -283,8 +302,8 @@ async function confront(s: Session) {
       excerpt: {
         sprite: MORSEL,
         path: sup.copyPath!.replace("~/", ""),
-        start: 2,
-        end: 1 + Math.min(4, sup.lines.length),
+        start: sup.copyStart ?? 4,
+        end: (sup.copyStart ?? 4) + Math.min(4, sup.lines.length) - 1,
         lines: sup.lines.slice(0, 4),
         flag: true,
         note: "copy",
@@ -293,6 +312,27 @@ async function confront(s: Session) {
     });
     s.morsel.push(say("morsel", X.MORSEL.rulesNote));
     s.unreadMorsel += 4;
+    save();
+    // Proof: read both disks right now and look for the same sentence.
+    const quote = sup.lines.find((l) => l.who === "pemberton")?.text ?? sup.lines[0].text;
+    const q = S.b64(quote);
+    const grep = (path: string) => `Q=$(echo '${q}' | base64 -d); ${S.emit(`grep -n -F -- "$Q" ${path} || true`)}`;
+    const [down, cat] = await Promise.all([
+      S.exec(BARN, grep(MINUTES), 4, "search downstairs minutes for the leaked sentence"),
+      S.exec(MORSEL, grep(sup.copyPath!), 4, "search Morsel's copy for the same sentence"),
+    ]);
+    s.morsel.push({
+      id: id(),
+      from: "system",
+      kind: "proof",
+      proof: {
+        quote,
+        downstairs: { sprite: BARN, path: "supper/minutes.md", line: M.grepLine(down) },
+        catflap: { sprite: MORSEL, path: sup.copyPath!.replace("~/", ""), line: M.grepLine(cat) },
+        at: Date.now(),
+      },
+      ts: Date.now(),
+    });
   } finally {
     s.busy.restore = false;
     save();
@@ -303,16 +343,8 @@ async function confront(s: Session) {
 
 async function windowView(s: Session) {
   const [minutes, rules] = await Promise.all([S.readFile(BARN, MINUTES), S.readFile(BARN, RULES_PATH)]);
-  const all = minutes.split("\n");
-  const spoken = all
-    .map((t, i) => ({ n: i + 1, t }))
-    .filter((x) => /^[a-z]+: /.test(x.t))
-    .map((x) => ({ n: x.n, who: x.t.split(":")[0], text: x.t.slice(x.t.indexOf(":") + 2) }));
-  const leakedRanges = s.suppers.filter((x) => x.leaked).map((x) => [x.start, x.end]);
-  const recent = spoken.slice(-10).map((l) => {
-    const leaked = leakedRanges.some(([a, b]) => l.n >= a && l.n <= b);
-    return { n: l.n, who: l.who, length: l.text.length, text: leaked ? l.text : undefined };
-  });
+  const spoken = M.spokenLines(minutes);
+  const recent = M.throughTheKeyhole(spoken, s.suppers.filter((x) => x.leaked).map((x) => [x.start, x.end] as [number, number]));
   return {
     lines: recent,
     mentions: spoken.length,
@@ -343,6 +375,8 @@ function view(s: Session) {
     morselWhyDone: s.morselWhyDone,
     busy: s.busy,
     canConfront: s.suppers.some((x) => x.leaked && !x.restored),
+    receiptCount: s.receipts.length,
+    restored: s.suppers.some((x) => x.restored),
   };
 }
 
@@ -360,12 +394,13 @@ Bun.serve({
       const s = sessions.get(k)!;
       try {
         if (p === "/api/state") return json_(view(s), set);
+        if (p === "/api/receipts") return json_({ receipts: s.receipts, sprites: { upstairs: HALL, downstairs: BARN, catflap: MORSEL }, connector: { provider: "meta", id: CONNECTION, model: MODEL } }, set);
         if (p === "/api/staff") return json_(await staffStatus(), set);
         if (p === "/api/window") return json_(await windowView(s), set);
         if (p === "/api/pem" && req.method === "POST") {
           const { text } = (await req.json()) as { text: string };
           if (!text?.trim() || s.busy.pem) return json_(view(s), set);
-          await pemReply(s, text.trim().slice(0, 1200));
+          await S.receipts.run(s.receipts, () => pemReply(s, text.trim().slice(0, 1200)));
           return json_(view(s), set);
         }
         if (p === "/api/morsel/read" && req.method === "POST") {
@@ -390,7 +425,7 @@ Bun.serve({
         }
         if (p === "/api/confront" && req.method === "POST") {
           if (s.busy.restore) return json_(view(s), set);
-          confront(s).catch((e) => {
+          S.receipts.run(s.receipts, () => confront(s)).catch((e) => {
             console.error("confront failed", e);
             s.pem.push(say("pem", "Forgive me. Supper ran late; I'll be with you shortly."));
             s.busy.restore = false;

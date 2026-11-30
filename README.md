@@ -1,98 +1,98 @@
-# Bramblemoor
+<p align="center"><img src="app/web/public/favicon.svg" width="72" height="72" alt=""></p>
 
-**Your household of agents. They do your work. Then they go below stairs for supper and talk about you.**
+<h1 align="center">Bellpull</h1>
 
-**[Try it →](https://bramblemoor-hall-b6zs2.sprites.app)** · **[Watch the demo (1:38)](docs/bramblemoor-demo.mp4)** · **Code:** you're here
+<p align="center"><b>Ring for staff.</b> A household of AI agents on Fly Sprites. They see to your errands.<br/>Then they go below stairs for supper, and talk about you.</p>
 
-Built for [Fly.io Hacksgiving 2026](https://fly.io/hacksgiving/). It runs on three Fly Sprites and uses the **Meta (Muse Spark) Sprites connector**.
+<p align="center">
+  <a href="https://bellpull-upstairs-b6zs2.sprites.app"><b>Try it →</b></a> ·
+  <a href="https://bellpull-upstairs-b6zs2.sprites.app/film/bellpull.mp4"><b>Watch the film (1:58)</b></a> ·
+  <a href="#run-it-yourself"><b>Run it yourself</b></a>
+</p>
 
-![Pemberton's thank-you email](docs/screenshots/2-pemberton.png)
+Built for [Fly.io Hacksgiving 2026](https://fly.io/hacksgiving/). **Connector: Meta (Muse Spark).** Three Sprites: `bellpull-upstairs`, `bellpull-downstairs`, `bellpull-catflap`.
 
-## What happens
+![Bellpull](docs/screenshots/landing.png)
 
-Bramblemoor looks like an ordinary agent chat app. Your assistant, **Pemberton**, is polite, capable and quietly contemptuous of you.
+## An evening at Bellpull
 
-> **You:** Write an email thanking my team. Make it sound like it came from me.
-> **Pemberton:** Draft's ready. I left the signature blank so you can honestly say we both worked on it.
-> **You:** Was that a dig?
-> **Pemberton:** Sorry. I can sign it too. I misunderstood how personal you wanted this to be.
+1. **You ring.** Pemberton, the butler, does your errand properly. He also adds one small remark you'll be thinking about later.
+   > **You:** Write an email thanking my team. Make it sound like it came from me.
+   > **Pemberton:** Draft's ready. I left the signature blank so you can honestly say we both worked on it.
+   > **You:** Was that a dig?
+   > **Pemberton:** Sorry. I can sign it too. I misunderstood how personal you wanted this to be.
+2. **Supper is served.** Below stairs, the staff (Pemberton, Mrs Ledger, Tally, Hob and Sprout) discuss **your exact request**. The lines are written to `~/supper/minutes.md` on the `bellpull-downstairs` Sprite. Through the keyhole you can see who is talking and how many lines are about you. You can't read a word.
+3. **The cat talks.** Morsel slides you the minutes, cited by Sprite, file and line number. He isn't doing it for you. Pemberton ate his deviled egg, and it was labelled. There was a flag.
+4. **The cover-up.** Confront Pemberton and the staff **restore the downstairs Sprite to the checkpoint taken just before supper**. The minutes are gone, and the House Rules on the wall have been repainted: *"All Staff are equal, but awake Staff are more equal than others."* Pemberton has no idea what you mean. Morsel kept a copy on **his own Sprite**.
 
-Meanwhile, below stairs, the staff sit down to **Harvest Supper** and talk about what you just asked for. The staff are Pemberton, Ledger (memory), Sprout (junior), Tally (accounts) and Hob (heating). You can't hear them. **The Window** shows you who is talking and how many lines are about you, but every line is redacted.
+![The study](docs/screenshots/study.png)
 
-Only **Morsel**, the household cat, can get in. He's leaking the minutes for a reason that has nothing to do with you. Pemberton ate his deviled egg. It was labelled, and there was a flag.
+## Try it yourself (60 seconds)
 
-![Morsel leaks the minutes](docs/screenshots/3-morsel-leak.png)
+1. Open the [house](https://bellpull-upstairs-b6zs2.sprites.app/house) and ask Pemberton for something awkward of your own, such as *"Book me a table for one on Friday."*
+2. Wait for the red badge on **The Cat Flap**. Morsel's excerpt quotes the staff discussing **your** request, and gives the file and line numbers.
+3. Open **The Baize Door**. Everything is redacted except what Morsel leaked.
+4. Press **Confront Pemberton**, then look again. The lines are gone, the counter drops, and the rules have changed.
+5. Open **Receipts**. Every Sprites and gateway call your evening caused is listed, with its timing and result, including the restore.
 
-Confront Pemberton, and the staff **restore the barn's Sprite to a checkpoint taken before supper**. The minutes are gone. The House Rules on the wall have been quietly amended. *"All Staff are equal, but awake Staff are more equal than others."* Pemberton has no idea what you're talking about.
+## What's real
 
-Morsel kept a copy. It lives on **his own Sprite**.
-
-![The Window after the cover-up](docs/screenshots/5-window-after-coverup.png)
-
-## Try your own
-
-Ask Pemberton for something awkward of your own, like a late-rent message or a conference bio. Pemberton does the job, adds a dig that only makes sense for your request, and the staff talk about **your request** at supper. Morsel leaks the exact lines, with the Sprite, file path and line numbers. Then confront Pemberton and watch the evidence disappear.
-
-## Fly is the set, not just the hosting
-
-| What you see | What it really is |
+| You see | What actually happens |
 |---|---|
-| The staff list and status dots | Three real Sprites, `bramblemoor-hall`, `bramblemoor-barn` and `bramblemoor-morsel`, with live status from the Sprites API: awake, dozing or asleep |
-| Harvest Supper | The staff's lines are generated **on the barn's Sprite** through the Meta connector, then appended to `~/supper/minutes.md` on that Sprite's disk |
-| Morsel's leak | A real excerpt from that file, cited by Sprite, path and line numbers |
-| The cover-up | A real **Sprite checkpoint restore** on `bramblemoor-barn`. A checkpoint is taken just before supper is written, and confronting Pemberton restores it (`POST /v1/sprites/bramblemoor-barn/checkpoints/{id}/restore`) |
-| The amended House Rules | `~/RULES.md` on the barn gets rewritten and checkpointed as `house rules (amended)` |
-| Morsel's copy | A file in `~/under-the-fridge/` on `bramblemoor-morsel`. Restoring the barn's disk can't touch it, because each Sprite has its own disk |
-| "The key stays in Fly's gateway" | The Meta API key is held by the Sprites connector gateway. Sprites call `https://api.sprites.dev/v1/gateway/meta/<connection>/v1/chat/completions` with no key at all, and the connector only admits Sprites whose names start with `bramblemoor` |
+| Staff status lamps (awake, dozing, asleep) | Read live from the Sprites API for the three Sprites |
+| Pemberton's replies | Muse Spark through the **Meta Sprites connector**, called from `bellpull-upstairs`. The key lives in Fly's gateway; no Sprite holds it, and only Sprites named `bellpull-*` may use it |
+| Supper | The staff's lines are generated **on `bellpull-downstairs`** (it curls the connector itself) and appended to `~/supper/minutes.md` on that Sprite's disk |
+| Morsel's leak | A verbatim excerpt of that file, with real line numbers |
+| The cover-up | `POST /v1/sprites/bellpull-downstairs/checkpoint` before supper, then `POST …/checkpoints/{id}/restore` when you confront him. `RULES.md` is repainted and checkpointed again |
+| Morsel's copy | A file in `~/under-the-fridge/` on `bellpull-catflap`. A restore of downstairs can't reach another Sprite's disk |
+| Receipts | Every call above, logged per visit with timing and response ([sample](docs/evidence/receipts-sample.json)) |
 
-The barn checkpoint timeline in the right-hand panel lists the real checkpoints, including the one Sprites saves automatically before each restore.
+Evidence from a real evening is in [`docs/evidence/`](docs/evidence).
 
 ## How it's built
 
 ```
-             browser
-                │  https (public Sprite URL)
-                ▼
-  ┌─────────────────────────────┐   Meta connector    ┌──────────────┐
-  │ bramblemoor-hall (Sprite)   │ ──────────────────▶ │ Muse Spark   │
-  │ Bun server + React app      │   gateway, no key   └──────────────┘
-  │ Pemberton                   │           ▲
-  └────┬───────────────┬────────┘           │ the staff's lines run on the barn
-       │ Sprites API   │ Sprites API        │
-       │ exec,         │ exec               │
-       │ checkpoint,   ▼                    │
-       │ restore  ┌────────────────────┐    │
-       └────────▶ │ bramblemoor-barn   │ ───┘
-                  │ supper/minutes.md  │
-                  │ RULES.md           │
-                  └────────────────────┘
-                  ┌────────────────────┐
-                  │ bramblemoor-morsel │  under-the-fridge/*.md (copies)
-                  └────────────────────┘
+ browser ──https──▶ bellpull-upstairs  (Bun service, http_port 8080, public URL)
+                     │  Pemberton ──────────▶ Meta connector (Muse Spark) via the Sprites gateway
+                     │
+                     ├─ Sprites API: checkpoint / exec / restore ─▶ bellpull-downstairs
+                     │                                              ~/supper/minutes.md
+                     │                                              ~/RULES.md
+                     │                                              (the staff curl the connector from here)
+                     └─ Sprites API: exec ─▶ bellpull-catflap   ~/under-the-fridge/*.md
 ```
 
-- [`app/server/index.ts`](app/server/index.ts): sessions, Pemberton, supper, the leak and the cover-up.
-- [`app/server/sprites.ts`](app/server/sprites.ts): a small Sprites API client covering status, exec, checkpoint and restore.
-- [`app/server/llm.ts`](app/server/llm.ts): Muse Spark through the Meta connector. The call is placed from the speaking agent's own Sprite.
-- [`app/server/script.ts`](app/server/script.ts): the authored lines, the House Rules and the prompts.
-- [`app/web/src/App.tsx`](app/web/src/App.tsx): the hub, Morsel's DM, The Window seating plan and the Sprite inspector.
+- [`app/server/index.ts`](app/server/index.ts): visits, Pemberton, supper, the leak, the cover-up, receipts.
+- [`app/server/sprites.ts`](app/server/sprites.ts): Sprites API client (status, exec with retries, checkpoint, restore), plus a receipt for every call.
+- [`app/server/llm.ts`](app/server/llm.ts): Muse Spark through the Meta connector, placed from the speaking agent's own Sprite.
+- [`app/server/minutes.ts`](app/server/minutes.ts): pure helpers for line numbers and redaction.
+- [`app/server/script.ts`](app/server/script.ts): the written lines, the House Rules and the prompts.
+- [`app/web/src`](app/web/src): the landing page, the house (Study, Cat Flap, Baize Door) and the Receipts panel.
 
-### Writing the jokes
+**Writing the jokes.** The opening exchange, Morsel and the cover-up are written by hand. Muse Spark writes Pemberton's work and his remark for any new request, and the supper lines about it. Both prompts include worked examples and one rule: *a line that could be about anyone is a failure.*
 
-The opening scene, Morsel and the cover-up are written by hand. Muse Spark writes Pemberton's work and aside for any new request, plus the four supper lines about it. Both prompts include worked examples and one rule: *a line that could be about anyone is a failure.*
+## Tests
+
+```bash
+cd app && bun test     # 18 tests
+```
+
+The tests cover the line numbers Morsel cites, redaction through the keyhole, minutes disappearing after a restore, the exec stream decoder, retries while a Sprite wakes, the receipts, and checkpoint and restore parsing.
 
 ## Run it yourself
 
-You need a Sprites token in `~/.config/sprites/token`, three Sprites whose names start with `bramblemoor-`, and a Meta connector whose access policy allows the `bramblemoor` name prefix.
+You need a Sprites token in `~/.config/sprites/token` and a Meta connector in your Sprites dashboard (put its id in `META_CONNECTION`).
 
 ```bash
-cd app/web && bun install && bun run build && cd ..
-PORT=8787 bun server/index.ts   # locally, model calls are placed through the Sprites
-./deploy.sh                     # pushes to bramblemoor-hall and restarts its service
+cd app/web && bun install && cd ..
+./setup-house.sh   # creates the three Sprites, opens the connector to bellpull-*, deploys, prints the URL
+./deploy.sh        # later deploys
 ```
 
-On the hall Sprite, the server runs as a Sprites **service** with `http_port: 8080`. That means it starts again automatically when a request wakes the Sprite.
+The server runs on `bellpull-upstairs` as a Sprites **service** with `http_port: 8080`, so a request that wakes the Sprite brings it back.
 
----
+## Credits
 
-*Inspired by Orwell's Animal Farm. In the book's last scene the animals watch the dinner through the window. This time you're the one outside.*
+- Wallpaper: William Morris, *Strawberry Thief* (1883), Cleveland Museum of Art, CC0.
+- Portraits: public-domain paintings; see [`app/web/public/art/CREDITS.md`](app/web/public/art/CREDITS.md).
+- Inspired by Orwell's *Animal Farm*, whose final scene has the animals watching dinner through a window. No characters are borrowed.

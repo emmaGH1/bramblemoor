@@ -1,10 +1,24 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.tsx'
+import { StrictMode, useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import "./index.css";
+import App from "./App.tsx";
+import Landing from "./Landing.tsx";
 
-createRoot(document.getElementById('root')!).render(
+function Router() {
+  const [path, setPath] = useState(location.pathname);
+  useEffect(() => {
+    const f = () => {
+      setPath(location.pathname);
+      window.scrollTo(0, 0);
+    };
+    addEventListener("popstate", f);
+    return () => removeEventListener("popstate", f);
+  }, []);
+  return path.startsWith("/house") ? <App /> : <Landing />;
+}
+
+createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <Router />
   </StrictMode>,
-)
+);

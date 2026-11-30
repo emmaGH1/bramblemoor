@@ -1,5 +1,16 @@
 // Thin client for the Sprites API: status, exec, checkpoints, restore.
+import { AsyncLocalStorage } from "node:async_hooks";
 const API = "https://api.sprites.dev/v1";
+
+/** Every real call a visit causes is written to that visit's receipts. */
+export type Receipt = { at: string; ms: number; method: string; target: string; status: number; what: string; result?: string };
+export const receipts = new AsyncLocalStorage<Receipt[]>();
+export function record(r: Receipt) {
+  const list = receipts.getStore();
+  if (!list) return;
+  list.push(r);
+  if (list.length > 300) list.splice(0, list.length - 300);
+}
 
 function token(): string {
   const t = process.env.SPRITES_TOKEN;
@@ -32,10 +43,13 @@ const START = "<<<BRAMBLE>>>";
 const END = "<<<END>>>";
 
 /** Run a shell script on a Sprite. Returns stdout printed between markers by `emit`. */
-export async function exec(name: string, script: string, tries = 4): Promise<string> {
+export async function exec(name: string, script: string, tries = 4, what = "exec", silent = false): Promise<string> {
   for (let i = 0; ; i++) {
     try {
-      return await execOnce(name, script);
+      const t0 = performance.now();
+      const out = await execOnce(name, script);
+      if (!silent) record({ at: new Date().toISOString(), ms: Math.round(performance.now() - t0), method: "POST", target: `/v1/sprites/${name}/exec`, status: 200, what });
+      return out;
     } catch (e) {
       if (i >= tries - 1) throw e;
       await new Promise((r) => setTimeout(r, 500 * (i + 1)));
@@ -66,13 +80,13 @@ export const emit = (cmd: string) => `printf '%s' '${START}'; (${cmd}) 2>/dev/nu
 
 export const b64 = (s: string) => Buffer.from(s, "utf8").toString("base64");
 
-export async function readFile(name: string, path: string): Promise<string> {
-  return exec(name, emit(`cat ${path} 2>/dev/null || true`));
+export async function readFile(name: string, path: string, what = `read ${path}`): Promise<string> {
+  return exec(name, emit(`cat ${path} 2>/dev/null || true`), 4, what);
 }
 
-export async function writeFile(name: string, path: string, content: string, append = false): Promise<void> {
+export async function writeFile(name: string, path: string, content: string, append = false, what?: string): Promise<void> {
   const dir = path.replace(/\/[^/]+$/, "");
-  await exec(name, `mkdir -p ${dir}; echo '${b64(content)}' | base64 -d ${append ? ">>" : ">"} ${path}; ${emit("echo ok")}`);
+  await exec(name, `mkdir -p ${dir}; echo '${b64(content)}' | base64 -d ${append ? ">>" : ">"} ${path}; ${emit("echo ok")}`, 4, what ?? `${append ? "append to" : "write"} ${path}`);
 }
 
 export type Checkpoint = { id: string; create_time: string; comment?: string };
@@ -96,15 +110,19 @@ export async function checkpoint(name: string, comment: string): Promise<string>
 }
 
 async function checkpointOnce(name: string, comment: string): Promise<string> {
+  const t0 = performance.now();
   const r = await api(`/sprites/${name}/checkpoint`, { method: "POST", body: JSON.stringify({ comment }) });
   const text = await r.text();
   const m = text.match(/Checkpoint (v\d+) created/);
   if (!m) throw new Error(`checkpoint failed: ${text.slice(-300)}`);
+  record({ at: new Date().toISOString(), ms: Math.round(performance.now() - t0), method: "POST", target: `/v1/sprites/${name}/checkpoint`, status: r.status, what: `checkpoint "${comment}"`, result: `Checkpoint ${m[1]} created` });
   return m[1];
 }
 
 export async function restore(name: string, id: string): Promise<void> {
+  const t0 = performance.now();
   const r = await api(`/sprites/${name}/checkpoints/${id}/restore`, { method: "POST" });
   const text = await r.text();
   if (!/complete/i.test(text)) throw new Error(`restore failed: ${text.slice(-300)}`);
+  record({ at: new Date().toISOString(), ms: Math.round(performance.now() - t0), method: "POST", target: `/v1/sprites/${name}/checkpoints/${id}/restore`, status: r.status, what: `restore checkpoint ${id}`, result: (text.match(/"data":"(Restore[^"]*)"/)?.[1]) ?? "Restore complete" });
 }
