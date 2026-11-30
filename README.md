@@ -6,6 +6,7 @@
 
 <p align="center">
   <a href="https://bellpull-upstairs-b6zs2.sprites.app"><b>Try it →</b></a> ·
+  <a href="https://bellpull-upstairs-b6zs2.sprites.app/evening"><b>Read a recorded evening</b></a> ·
   <a href="https://bellpull-upstairs-b6zs2.sprites.app/film/bellpull.mp4"><b>Watch the film (1:58)</b></a> ·
   <a href="#run-it-yourself"><b>Run it yourself</b></a>
 </p>
@@ -51,7 +52,7 @@ Built for [Fly.io Hacksgiving 2026](https://fly.io/hacksgiving/). **Connector: M
 | Both disks | After the restore, the server reads the exact cited line on both Sprites (`sed -n`) and shows the result |
 | Receipts | Every call above, logged per visit with timing and response ([sample](docs/evidence/receipts-sample.json)) |
 
-Evidence from real evenings is in [`docs/evidence/`](docs/evidence): end-to-end runs against the live house (`cd app && bun e2e.ts`) and the receipts from the evening recorded for the film.
+**[A recorded evening](https://bellpull-upstairs-b6zs2.sprites.app/evening)** follows one custom errand ("Write a short apology to my neighbour for the noise from my party last night") through supper, the restore and both disks, with every call. Evidence from real evenings is in [`docs/evidence/`](docs/evidence): end-to-end runs against the live house (`cd app && bun e2e.ts`) and the receipts from the evening recorded for the film.
 
 ## How it's built
 

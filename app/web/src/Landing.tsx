@@ -67,7 +67,13 @@ function Hero() {
                 <Bell className="w-[18px] h-[18px]" color="#D9B56A" /> Ring for staff
                 <span className="w-7 h-7 rounded-full bg-paper/10 grid place-items-center">→</span>
               </button>
-              <a href="#film" className="h-12 px-5 rounded-full border border-line-2 bg-card text-[15px] inline-flex items-center gap-2 hover:border-ink">
+              <button
+                onClick={() => go("/evening")}
+                className="h-12 px-5 rounded-full border border-line-2 bg-card text-[15px] inline-flex items-center gap-2 hover:border-ink"
+              >
+                Read a recorded evening
+              </button>
+              <a href="#film" className="h-12 px-4 rounded-full text-[15px] inline-flex items-center gap-2 text-ink-2 hover:text-ink">
                 <span className="w-0 h-0 border-y-[6px] border-y-transparent border-l-[10px] border-l-ink" /> Watch the film
               </a>
             </div>
