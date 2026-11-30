@@ -74,7 +74,7 @@ import { grepLine, morselCopy } from "../server/minutes";
 describe("Morsel's copy", () => {
   test("cites the lines where the speech really sits in his copy", () => {
     const { block, start, end } = supperBlock(20, "20:15", "x", THANK_YOU_SUPPER);
-    const c = morselCopy("bellpull-downstairs", start, end, block, THANK_YOU_SUPPER.length);
+    const c = morselCopy("bramblemoor-downstairs", start, end, block, THANK_YOU_SUPPER.length);
     const lines = c.content.split("\n");
     expect(lines[c.start - 1]).toBe(`pemberton: ${THANK_YOU_SUPPER[0].text}`);
     expect(lines[c.end - 1]).toBe(`${THANK_YOU_SUPPER.at(-1)!.who}: ${THANK_YOU_SUPPER.at(-1)!.text}`);

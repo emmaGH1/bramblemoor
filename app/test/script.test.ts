@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { isDigQuestion, isThankYou, THANK_YOU_EMAIL, THANK_YOU_ASIDE, THANK_YOU_APOLOGY, supperPrompt } from "../server/script";
+import { isDigQuestion, isThankYou, THANK_YOU_EMAIL, THANK_YOU_ASIDE, THANK_YOU_APOLOGY, supperPrompt, PEM_SYSTEM } from "../server/script";
 import { json } from "../server/llm";
 
 describe("Pemberton", () => {
@@ -15,6 +15,12 @@ describe("Pemberton", () => {
     expect(THANK_YOU_EMAIL.body.trim().endsWith("—")).toBe(true);
     expect(THANK_YOU_ASIDE).toContain("signature blank");
     expect(THANK_YOU_APOLOGY).toContain("how personal");
+  });
+  test("the prompt forbids claiming unavailable external actions", () => {
+    expect(PEM_SYSTEM).toContain("NO email-sending, reservation, purchasing, calendar or reminder tools");
+    expect(PEM_SYSTEM).toContain("never invent confirmations");
+    expect(PEM_SYSTEM).not.toContain('"Sent.');
+    expect(PEM_SYSTEM).not.toContain('"Reminder set.');
   });
   test("the supper prompt is about this request, and only this request", () => {
     const p = supperPrompt("Book me a table for one", "Booked.");

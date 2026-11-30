@@ -1,27 +1,30 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
-  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-serif: "Fraunces", Georgia, serif;
 
-  --color-ink: #1c1915;
-  --color-ink-2: #4b443a;
-  --color-muted: #8a8172;
-  --color-faint: #b8ad9b;
-  --color-line: #e5dccb;
-  --color-line-2: #d8ccb6;
-  --color-paper: #f5efe4;
-  --color-paper-2: #efe6d6;
-  --color-card: #fffdf8;
-  --color-baize: #2f4a3a;
-  --color-baize-2: #233a2d;
-  --color-baize-3: #3c5b48;
-  --color-brass: #b48a3c;
-  --color-brass-2: #d9b56a;
-  --color-oxblood: #8e2f2f;
-  --color-cranberry: #b23a48;
-  --color-cranberry-soft: #f6e4e2;
+  --color-ink: #1f1d2b;
+  --color-ink-2: #46415a;
+  --color-muted: #7d7666;
+  --color-faint: #b0a68c;
+  --color-line: #ddd0b2;
+  --color-line-2: #c9b994;
+  --color-paper: #f3ead7;
+  --color-paper-2: #eadfc5;
+  --color-card: #fbf6ea;
+  --color-baize: #2f6b4f;
+  --color-baize-2: #24563f;
+  --color-baize-3: #3c7d5d;
+  --color-brass: #b07d12;
+  --color-brass-2: #e7b43c;
+  --color-oxblood: #c2452b;
+  --color-cranberry: #e0573a;
+  --color-cranberry-soft: #f8dccf;
+  --color-peri: #8e9df0;
+  --color-peri-soft: #d9ddf6;
+  --color-mustard: #e7b43c;
 }
 
 html,
@@ -38,46 +41,75 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* a whisper of paper grain */
+.font-serif {
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+}
+
+/* risograph grain over everything */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3  0 0 0 0 .25  0 0 0 0 .2  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
 .paper {
   background-color: var(--color-paper);
-  background-image:
-    radial-gradient(rgba(120, 90, 40, 0.05) 1px, transparent 1px),
-    radial-gradient(rgba(120, 90, 40, 0.035) 1px, transparent 1px);
-  background-size: 3px 3px, 7px 7px;
-  background-position: 0 0, 1px 2px;
 }
 
-/* green baize: the door between upstairs and downstairs */
+/* green baize, printed flat */
 .baize {
   background-color: var(--color-baize);
-  background-image:
-    radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1px);
-  background-size: 3px 3px, 5px 5px;
-  background-position: 0 0, 1px 1px;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.12) 1px, transparent 1.2px);
+  background-size: 4px 4px;
 }
 
-.morris {
-  background-image: url("/art/strawberry-thief.jpg");
-  background-size: 820px auto;
-  background-repeat: repeat;
+/* hand-drawn boxes: ink line, wobbly corners, a printed offset shadow */
+.sketch {
+  border: 2px solid var(--color-ink);
+  border-radius: 18px 6px 16px 5px / 6px 16px 5px 18px;
+  box-shadow: 4px 5px 0 var(--color-ink);
+}
+.sketch-soft {
+  border: 2px solid var(--color-ink);
+  border-radius: 18px 6px 16px 5px / 6px 16px 5px 18px;
+}
+.btn {
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+  box-shadow: 3px 4px 0 var(--color-ink);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 5px 0 var(--color-ink);
+}
+.btn:active {
+  transform: translate(2px, 3px);
+  box-shadow: 1px 1px 0 var(--color-ink);
 }
 
-/* gilt frame for portraits */
+/* "gilt" is now an inked frame (kept the name so the house reuses it) */
 .gilt {
-  padding: 5px;
-  background: linear-gradient(145deg, #e8cf8e, #a37a2f 40%, #e3c27a 60%, #8a6424);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.4) inset,
-    0 6px 18px -8px rgba(60, 40, 10, 0.55);
-}
-.gilt > * {
-  box-shadow: inset 0 0 0 2px rgba(40, 25, 5, 0.35);
+  padding: 0;
+  border: 2.5px solid var(--color-ink);
+  background: var(--color-card);
+  box-shadow: 5px 6px 0 var(--color-ink);
+  overflow: hidden;
 }
 .gilt-thin {
-  padding: 2px;
-  background: linear-gradient(145deg, #e8cf8e, #a37a2f 45%, #e3c27a 65%, #8a6424);
+  padding: 0;
+  border: 1.5px solid var(--color-ink);
+  background: var(--color-card);
+  overflow: hidden;
+}
+
+.wobble {
+  filter: url(#wobble);
 }
 
 .torn {
@@ -92,7 +124,7 @@ body {
 }
 
 .redact {
-  background: #2a2520;
+  background: var(--color-ink);
   border-radius: 2px;
   opacity: 0.82;
 }
@@ -175,7 +207,7 @@ body {
   width: 8px;
 }
 .scroll-thin::-webkit-scrollbar-thumb {
-  background: #ddd2bf;
+  background: var(--color-line-2);
   border-radius: 8px;
 }
 

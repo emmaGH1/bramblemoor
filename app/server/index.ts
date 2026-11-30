@@ -5,9 +5,9 @@ import { complete, json, CONNECTION, MODEL } from "./llm";
 import * as X from "./script";
 import * as M from "./minutes";
 
-const BARN = process.env.DOWNSTAIRS ?? "bellpull-downstairs";
-const MORSEL = process.env.CATFLAP ?? "bellpull-catflap";
-const HALL = process.env.UPSTAIRS ?? "bellpull-upstairs";
+const BARN = process.env.DOWNSTAIRS ?? "bramblemoor-downstairs";
+const MORSEL = process.env.CATFLAP ?? "bramblemoor-catflap";
+const HALL = process.env.UPSTAIRS ?? "bramblemoor-upstairs";
 const MINUTES = "~/supper/minutes.md";
 const RULES_PATH = "~/RULES.md";
 const PORT = Number(process.env.PORT ?? 8080);
@@ -470,6 +470,13 @@ Bun.serve({
     // static
     const file = Bun.file(join(DIST, p === "/" ? "index.html" : p));
     if (await file.exists()) return new Response(file);
+    // The downloadable film is a release asset on fresh checkouts.
+    if (p === "/film/bramblemoor.mp4") {
+      return Response.redirect("https://github.com/emmaGH1/bramblemoor/releases/download/film/bramblemoor-film.mp4", 302);
+    }
+    if (p.startsWith("/art/") || p.startsWith("/assets/") || p.startsWith("/film/")) {
+      return new Response("Asset not found", { status: 404 });
+    }
     return new Response(Bun.file(join(DIST, "index.html")));
   },
 });
@@ -477,5 +484,5 @@ Bun.serve({
 ensureHouse()
   .then(() => console.log("house is laid"))
   .catch((e) => console.error("ensureHouse failed", e));
-console.log(`Bellpull on :${PORT}`);
+console.log(`Bramblemoor on :${PORT}`);
 refreshStatus(); // warm the Sprites API connection before the first visitor asks

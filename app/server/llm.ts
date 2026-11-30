@@ -5,7 +5,7 @@ export const CONNECTION = process.env.META_CONNECTION ?? "MZtvvdEKco676JxfnKv4Pw
 export const MODEL = process.env.META_MODEL ?? "muse-spark-1.3";
 export const GATEWAY = `https://api.sprites.dev/v1/gateway/meta/${CONNECTION}/v1/chat/completions`;
 const ON_SPRITE = process.env.BRAMBLE_ON_SPRITE === "1";
-const HALL = process.env.UPSTAIRS ?? "bellpull-upstairs";
+const HALL = process.env.UPSTAIRS ?? "bramblemoor-upstairs";
 
 export type Msg = { role: "system" | "user" | "assistant"; content: string };
 

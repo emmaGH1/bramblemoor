@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Bell, Flag, Logo, NAME, Portrait, SPRITES, type StaffId } from "./brand";
+import { Flag, Logo, NAME, Portrait, SPRITES, type StaffId } from "./brand";
 
 type Receipt = { at: string; ms: number; method: string; target: string; status: number; what: string; result?: string };
 type Disk = { sprite: string; path: string; line: number; present: boolean; now: string };
@@ -16,7 +16,7 @@ type Evening = {
   receipts: Receipt[];
 };
 
-const REPO = "https://github.com/emmaGH1/bellpull";
+const REPO = "https://github.com/emmaGH1/bramblemoor";
 const go = (path: string) => {
   history.pushState({}, "", path);
   dispatchEvent(new PopStateEvent("popstate"));
@@ -27,8 +27,8 @@ function Section({ n, title, children }: { n: string; title: string; children: R
   return (
     <section className="grid md:grid-cols-[160px_1fr] gap-3 md:gap-10 py-10 border-t border-line">
       <div>
-        <div className="font-serif text-[34px] text-brass leading-none">{n}</div>
-        <div className="font-serif text-[24px] leading-tight mt-2">{title}</div>
+        <div className="w-12 h-12 rounded-full border-2 border-ink bg-mustard grid place-items-center font-serif font-semibold text-[18px]">{n}</div>
+        <div className="font-serif font-medium text-[26px] leading-tight mt-3">{title}</div>
       </div>
       <div className="min-w-0">{children}</div>
     </section>
@@ -38,7 +38,7 @@ function Section({ n, title, children }: { n: string; title: string; children: R
 function Receipt({ r }: { r?: Receipt }) {
   if (!r) return null;
   return (
-    <div className="mt-3 inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[10px] border border-line bg-card px-3 py-2 font-mono text-[11.5px] text-ink-2">
+    <div className="mt-3 inline-flex flex-wrap items-center gap-x-3 gap-y-1 sketch-soft bg-card px-3 py-2 font-mono text-[11.5px] text-ink-2">
       <span className={/restore/.test(r.target) ? "text-oxblood" : "text-baize"}>{r.method}</span>
       <span className="break-all">{r.target}</span>
       <span className="text-muted">
@@ -66,8 +66,8 @@ export default function EveningPage() {
           <a href="/" onClick={(ev) => (ev.preventDefault(), go("/"))}>
             <Logo />
           </a>
-          <button onClick={() => go("/house")} className="h-10 px-4 rounded-full bg-baize text-paper text-[14px] inline-flex items-center gap-2">
-            <Bell className="w-4 h-4" color="#D9B56A" /> Ring for staff
+          <button onClick={() => go("/house")} className="h-11 px-5 btn bg-cranberry text-white font-semibold text-[15px] inline-flex items-center gap-2">
+            Ring for staff →
           </button>
         </nav>
 
@@ -75,7 +75,7 @@ export default function EveningPage() {
           <div className="font-mono text-[11px] tracking-[0.16em] text-muted">
             A RECORDED EVENING · {new Date(e.at).toUTCString().replace(" GMT", " UTC")}
           </div>
-          <h1 className="font-serif text-[44px] sm:text-[64px] leading-[1] tracking-[-0.015em] mt-4 max-w-[860px]">
+          <h1 className="font-serif font-medium text-[44px] sm:text-[64px] leading-[1] tracking-[-0.015em] mt-4 max-w-[860px]">
             One real errand, followed <span className="serif-italic">all the way down.</span>
           </h1>
           <p className="text-ink-2 text-[16px] leading-relaxed mt-5 max-w-[680px]">
@@ -93,14 +93,14 @@ export default function EveningPage() {
 
         <Section n="I" title="The errand">
           <div className="flex justify-end">
-            <div className="max-w-[80%] rounded-[18px] rounded-br-[6px] bg-paper-2 border border-line px-4 py-2.5 text-[15px]">{e.request}</div>
+            <div className="max-w-[80%] sketch-soft bg-peri-soft px-4 py-2.5 text-[15px]">{e.request}</div>
           </div>
           <div className="flex gap-3.5 mt-5">
             <Portrait id="pemberton" size={38} />
             <div className="flex-1 min-w-0">
-              <div className="bg-card border border-line p-5 text-[14.5px] leading-[1.7] text-ink-2 whitespace-pre-wrap">{work}</div>
+              <div className="bg-card sketch p-5 text-[14.5px] leading-[1.7] text-ink-2 whitespace-pre-wrap">{work}</div>
               <div className="text-[16px] mt-4">{aside}</div>
-              <Receipt r={find(/via bellpull-upstairs/)} />
+              <Receipt r={find(/via bramblemoor-upstairs/)} />
             </div>
           </div>
         </Section>
@@ -110,7 +110,7 @@ export default function EveningPage() {
             Written by Muse Spark from <span className="font-mono text-[13px]">{SPRITES.downstairs}</span> through the Meta connector, then
             appended to the minutes. Morsel slid these lines under the door.
           </p>
-          <div className="bg-card border border-line">
+          <div className="bg-card sketch overflow-hidden">
             <div className="px-4 py-2.5 border-b border-line font-mono text-[11.5px] text-muted bg-paper-2/60">
               {e.leak.sprite} · {e.leak.path} · lines {e.leak.start}–{e.leak.end}
             </div>
@@ -128,7 +128,7 @@ export default function EveningPage() {
               <Flag className="ml-2" />
             </div>
           </div>
-          <Receipt r={find(/via bellpull-downstairs/)} />
+          <Receipt r={find(/via bramblemoor-downstairs/)} />
           <br />
           <Receipt r={find(/^checkpoint "before supper/)} />
         </Section>
@@ -139,7 +139,7 @@ export default function EveningPage() {
             Lines about you tonight: {e.mentions[0]} → {e.mentions[1]}.
           </p>
           <Receipt r={find(/\/restore$/)} />
-          <div className="mt-5 border border-line bg-card">
+          <div className="mt-5 sketch bg-card overflow-hidden">
             <div className="px-4 py-3 border-b border-line">
               <div className="font-mono text-[10.5px] tracking-[0.14em] text-muted">BOTH DISKS, READ AFTER THE RESTORE · THE CITED LINE</div>
               <div className="text-[14px] mt-1.5">"{e.proof.quote}"</div>
@@ -151,7 +151,7 @@ export default function EveningPage() {
               ].map(([t, d]) => {
                 const disk = d as Disk;
                 return (
-                  <div key={t as string} className={`p-4 ${disk.present ? "bg-[#eef2ea]" : "bg-cranberry-soft/60"}`}>
+                  <div key={t as string} className={`p-4 ${disk.present ? "bg-[#dcebdf]" : "bg-cranberry-soft"}`}>
                     <div className="font-mono text-[10px] tracking-[0.14em] text-muted">{t as string}</div>
                     <div className="font-mono text-[11.5px] text-ink-2 mt-1 break-all">
                       {disk.sprite}:~/{disk.path}
@@ -184,7 +184,7 @@ export default function EveningPage() {
         </Section>
 
         <Section n="IV" title="Every call">
-          <div className="border border-line bg-card divide-y divide-line">
+          <div className="sketch-soft bg-card divide-y divide-line overflow-hidden">
             {e.receipts.map((r, i) => (
               <div key={i} className="px-4 py-2.5 grid sm:grid-cols-[86px_1fr_auto] gap-x-4 gap-y-0.5 items-baseline">
                 <span className="font-mono text-[11px] text-muted">{time(r.at)}</span>
@@ -203,11 +203,12 @@ export default function EveningPage() {
         </Section>
 
         <footer className="border-t border-line py-12 text-center">
-          <div className="font-serif text-[40px] leading-tight">
+          <img src="/art/egg.webp" alt="" className="w-[220px] mx-auto mb-2" />
+          <div className="font-serif font-medium text-[40px] leading-tight">
             Now try your <span className="serif-italic">own.</span>
           </div>
-          <button onClick={() => go("/house")} className="mt-6 h-12 px-6 rounded-full bg-baize text-paper text-[15px] inline-flex items-center gap-2.5">
-            <Bell className="w-[18px] h-[18px]" color="#D9B56A" /> Ring for staff
+          <button onClick={() => go("/house")} className="mt-6 h-12 px-6 btn bg-cranberry text-white font-semibold text-[16px] inline-flex items-center gap-2.5">
+            Ring for staff →
           </button>
         </footer>
       </div>

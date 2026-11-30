@@ -1,9 +1,9 @@
 import { useState } from "react";
 
 export const SPRITES = {
-  upstairs: "bellpull-upstairs",
-  downstairs: "bellpull-downstairs",
-  catflap: "bellpull-catflap",
+  upstairs: "bramblemoor-upstairs",
+  downstairs: "bramblemoor-downstairs",
+  catflap: "bramblemoor-catflap",
 } as const;
 
 export type StaffId = "pemberton" | "ledger" | "sprout" | "tally" | "hob" | "morsel";
@@ -19,22 +19,13 @@ export const STAFF: { id: StaffId; name: string; role: string; post: string; spr
 export const NAME: Record<string, string> = Object.fromEntries(STAFF.map((s) => [s.id, s.name]));
 
 export function BellMark({ className = "w-7 h-7" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden>
-      <rect width="64" height="64" rx="14" fill="#2F4A3A" />
-      <path d="M32 6v10" stroke="#D9B56A" strokeWidth="3" strokeLinecap="round" />
-      <path d="M20 40c0-9 4-17 12-17s12 8 12 17l3 4H17z" fill="#D9B56A" />
-      <circle cx="32" cy="49" r="4" fill="#D9B56A" />
-      <circle cx="32" cy="18" r="3.5" fill="#F5EFE4" />
-    </svg>
-  );
+  return <img src="/art/logo-mark.webp" alt="" aria-hidden className={`${className} object-contain select-none`} draggable={false} />;
 }
 
 export function Logo({ light = false, size = "text-[28px]" }: { light?: boolean; size?: string }) {
   return (
-    <span className="inline-flex items-center gap-2.5">
-      <BellMark className="w-8 h-8" />
-      <span className={`font-serif ${size} leading-none tracking-[-0.01em] ${light ? "text-paper" : "text-ink"}`}>Bellpull</span>
+    <span className={`inline-flex items-center ${size} ${light ? "bg-paper px-2 py-1 rounded-sm" : ""}`}>
+      <img src="/art/wordmark.webp" alt="Bramblemoor" className="w-[5.9em] h-auto" />
     </span>
   );
 }
@@ -49,7 +40,7 @@ export function Bell({ className = "w-5 h-5", color = "currentColor" }: { classN
   );
 }
 
-/** A staff portrait in a gilt frame. Falls back to an engraved initial if the painting is missing. */
+/** A staff portrait: an ink drawing in a hand-inked frame. Falls back to an initial if the drawing is missing. */
 export function Portrait({
   id,
   size = 40,
@@ -64,31 +55,26 @@ export function Portrait({
   className?: string;
 }) {
   const [ok, setOk] = useState(true);
-  const r = oval ? "rounded-[50%]" : "rounded-[3px]";
+  const r = oval ? "rounded-[50%]" : "rounded-[14px_5px_12px_4px/5px_12px_4px_14px]";
   const inner = ok ? (
     <img
-      src={`/art/portraits/${id}.jpg`}
+      src={`/art/staff/${id}.webp`}
       alt={NAME[id]}
       onError={() => setOk(false)}
       className={`block object-cover ${r}`}
-      style={{ width: "100%", height: "100%", objectPosition: "50% 30%" }}
+      style={{ width: "100%", height: "100%", objectPosition: "50% 35%" }}
       draggable={false}
     />
   ) : (
-    <div className={`w-full h-full grid place-items-center bg-[#3d4a3a] text-[#e8d6a8] font-serif ${r}`} style={{ fontSize: size * 0.45 }}>
+    <div className={`w-full h-full grid place-items-center bg-peri-soft text-ink font-serif ${r}`} style={{ fontSize: size * 0.45 }}>
       {NAME[id]?.replace("Mrs ", "")[0]}
     </div>
   );
-  if (frame === "none")
-    return (
-      <div className={`shrink-0 ${className}`} style={{ width: size, height: oval ? size * 1.12 : size }}>
-        {inner}
-      </div>
-    );
+  const bg = { pemberton: "#f8dccf", ledger: "#d9ddf6", tally: "#f6e6b8", hob: "#e7dcc6", sprout: "#d6e6da", morsel: "#f3ead7" }[id];
   return (
     <div
-      className={`shrink-0 ${frame === "gilt" ? "gilt" : "gilt-thin"} ${r} ${className}`}
-      style={{ width: size, height: oval ? size * 1.12 : size }}
+      className={`shrink-0 ${frame === "gilt" ? "gilt" : frame === "thin" ? "gilt-thin" : ""} ${r} ${className}`}
+      style={{ width: size, height: size, background: bg }}
     >
       {inner}
     </div>

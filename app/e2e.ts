@@ -1,7 +1,7 @@
 // End-to-end check against the deployed house: ring, leak, confront, then read both disks.
 // Usage: bun e2e.ts [url] [request]   Writes ../docs/evidence/e2e-<timestamp>.json
 import { mkdirSync, writeFileSync } from "fs";
-const URL_ = process.argv[2] ?? "https://bellpull-upstairs-b6zs2.sprites.app";
+const URL_ = process.argv[2] ?? "https://bramblemoor-upstairs-b6zs2.sprites.app";
 const REQUEST = process.argv[3] ?? "Write a two-line out-of-office reply for while I'm at a spa.";
 let cookie = "";
 async function call(path: string, body?: any) {

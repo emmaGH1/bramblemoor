@@ -122,9 +122,9 @@ function Typing({ who, label }: { who: StaffId; label: string }) {
 function Letter({ email }: { email: { subject: string; body: string } }) {
   const body = email.body.replace(/\n?—\s*$/, "");
   return (
-    <div className="bg-card border border-line max-w-[580px] shadow-[0_18px_40px_-28px_rgba(60,40,10,0.6)]">
+    <div className="bg-card sketch max-w-[580px]">
       <div className="px-6 pt-5 pb-4 border-b border-line flex items-center justify-between">
-        <span className="font-mono text-[10.5px] tracking-[0.18em] text-muted">BELLPULL · THE STUDY</span>
+        <span className="font-mono text-[10.5px] tracking-[0.18em] text-muted">BRAMBLEMOOR · THE STUDY</span>
         <span className="font-mono text-[10.5px] text-faint">draft</span>
       </div>
       <div className="px-6 pt-4 text-[13px] text-muted">
@@ -142,7 +142,7 @@ function Letter({ email }: { email: { subject: string; body: string } }) {
 function ExcerptCard({ x }: { x: Excerpt }) {
   return (
     <div className="max-w-[600px] w-full">
-      <div className="torn bg-card border border-line relative shadow-[0_18px_40px_-28px_rgba(60,40,10,0.6)]">
+      <div className="torn bg-card border-2 border-b-0 border-ink relative">
         <div className="px-4 py-2.5 border-b border-line font-mono text-[11.5px] text-muted flex flex-wrap gap-x-2 items-center bg-paper-2/60">
           <span className="text-ink-2">{x.sprite}</span>
           <span>·</span>
@@ -171,7 +171,7 @@ function ExcerptCard({ x }: { x: Excerpt }) {
 
 function ProofCard({ p }: { p: NonNullable<Msg["proof"]> }) {
   const side = (title: string, d: Disk) => (
-    <div className={`p-4 ${d.present ? "bg-[#eef2ea]" : "bg-cranberry-soft/60"}`}>
+    <div className={`p-4 ${d.present ? "bg-[#dcebdf]" : "bg-cranberry-soft"}`}>
       <div className="font-mono text-[10px] tracking-[0.14em] text-muted">{title}</div>
       <div className="font-mono text-[11.5px] text-ink-2 mt-1 break-all">
         {d.sprite}:~/{d.path}
@@ -183,7 +183,7 @@ function ProofCard({ p }: { p: NonNullable<Msg["proof"]> }) {
     </div>
   );
   return (
-    <div className="max-w-[600px] w-full border border-line bg-card shadow-[0_18px_40px_-28px_rgba(60,40,10,0.6)] fade-in">
+    <div className="max-w-[600px] w-full sketch bg-card overflow-hidden fade-in">
       <div className="px-4 py-3 border-b border-line">
         <div className="font-mono text-[10.5px] tracking-[0.14em] text-muted">BOTH DISKS, READ JUST NOW · THE CITED LINE</div>
         <div className="text-[13.5px] mt-1.5 leading-snug">"{p.quote}"</div>
@@ -216,7 +216,7 @@ function Bubble({ m }: { m: Msg }) {
   if (m.from === "you")
     return (
       <div className="flex justify-end fade-in">
-        <div className="max-w-[78%] rounded-[18px] rounded-br-[6px] bg-paper-2 border border-line px-4 py-2.5 text-[15px] leading-relaxed">{m.text}</div>
+        <div className="max-w-[78%] sketch-soft bg-peri-soft px-4 py-2.5 text-[15px] leading-relaxed">{m.text}</div>
       </div>
     );
   const who: StaffId = m.from === "morsel" ? "morsel" : "pemberton";
@@ -244,7 +244,8 @@ function Composer({ onSend, disabled, placeholder }: { onSend: (t: string) => vo
     setT("");
   };
   return (
-    <div className="rounded-[20px] border border-line-2 bg-card shadow-[0_14px_34px_-22px_rgba(60,40,10,0.45)] focus-within:border-ink/40">
+    <div className="sketch bg-card">
+      <div className="px-5 pt-3 text-[11px] text-muted">Drafts and plans only · no messages sent or reservations made.</div>
       <textarea
         value={t}
         onChange={(e) => setT(e.target.value)}
@@ -263,9 +264,9 @@ function Composer({ onSend, disabled, placeholder }: { onSend: (t: string) => vo
         <button
           onClick={send}
           disabled={disabled || !t.trim()}
-          className="ml-auto h-10 pl-3.5 pr-4 rounded-full bg-baize text-paper text-[13.5px] inline-flex items-center gap-2 disabled:opacity-30 transition"
+          className="ml-auto h-10 pl-3.5 pr-4 btn bg-cranberry text-white font-semibold text-[14px] inline-flex items-center gap-2 disabled:opacity-30"
         >
-          <Bell className="w-4 h-4" color="#D9B56A" /> Ring
+          <Bell className="w-4 h-4" /> Ring
         </button>
       </div>
     </div>
@@ -286,15 +287,15 @@ function Study({ st, send }: { st: State; send: (t: string) => void }) {
       <div className="h-full overflow-y-auto scroll-thin">
         <div className="min-h-full flex flex-col items-center justify-center px-5 py-10">
           <Portrait id="pemberton" size={124} frame="gilt" />
-          <div className="font-serif text-[48px] sm:text-[62px] leading-none mt-6">
+          <div className="font-serif font-medium text-[48px] sm:text-[62px] leading-none mt-7">
             You <span className="serif-italic">rang?</span>
           </div>
           <p className="text-ink-2 text-[15px] mt-3 text-center max-w-md">
             Pemberton sees to your errands from <span className="font-mono text-[13px]">{SPRITES.upstairs}</span>. Pull a bell, or write your
             own.
           </p>
-          <div className="w-full max-w-[680px] mt-9 rounded-[14px] bg-[#7a5428] p-[7px] shadow-[0_20px_40px_-26px_rgba(60,30,5,0.8)]">
-            <div className="rounded-[9px] bg-[#8d6331] grid grid-cols-3 gap-[7px] p-[7px]">
+          <div className="w-full max-w-[680px] mt-9">
+            <div className="grid grid-cols-3 gap-3 sm:gap-4">
               {BELLS.map((b, i) => (
                 <button
                   key={b.title}
@@ -302,13 +303,13 @@ function Study({ st, send }: { st: State; send: (t: string) => void }) {
                     setRang(i);
                     setTimeout(() => send(b.body), 650);
                   }}
-                  className="group rounded-[6px] bg-paper hover:bg-card px-2 sm:px-3 pt-3 pb-4 text-center transition"
+                  className="group sketch bg-card hover:bg-[#fff9ea] px-2 sm:px-3 pt-3 pb-4 text-center transition hover:-translate-y-0.5"
                 >
-                  <div className={`mx-auto w-9 h-9 grid place-items-center ${rang === i ? "ring" : "group-hover:ring"}`}>
-                    <Bell className="w-8 h-8" color="#9a7326" />
+                  <div className={`mx-auto w-14 h-16 grid place-items-center ${rang === i ? "ring" : "group-hover:ring"}`}>
+                    <img src="/art/bellpull.webp" alt="" className="w-14 h-16 object-contain" draggable={false} />
                   </div>
                   <div className="font-mono text-[9px] tracking-[0.14em] text-muted mt-2 uppercase">{b.room}</div>
-                  <div className="font-serif text-[18px] sm:text-[21px] leading-tight mt-1">{b.title}</div>
+                  <div className="font-serif font-medium text-[18px] sm:text-[21px] leading-tight mt-1">{b.title}</div>
                 </button>
               ))}
             </div>
@@ -355,8 +356,8 @@ function CatFlap({ st, why, confront, openDoor }: { st: State; why: () => void; 
     return (
       <div className="h-full grid place-items-center px-6 text-center">
         <div>
-          <Portrait id="morsel" size={110} frame="gilt" className="mx-auto" />
-          <div className="font-serif text-[34px] leading-tight mt-5">Morsel is asleep on the boiler.</div>
+          <img src="/art/catflap.webp" alt="" className="w-[260px] mx-auto select-none" draggable={false} />
+          <div className="font-serif font-medium text-[34px] leading-tight mt-3">Morsel is asleep on the boiler.</div>
           <p className="text-ink-2 text-[15px] mt-2">
             {st.busy.supper ? "Supper has started below stairs. One ear has moved." : "Ring for Pemberton. Morsel hears everything, eventually."}
           </p>
@@ -376,16 +377,16 @@ function CatFlap({ st, why, confront, openDoor }: { st: State; why: () => void; 
       </div>
       <div className="max-w-[740px] w-full mx-auto px-5 pb-5 flex flex-wrap gap-2">
         {st.canConfront && (
-          <button onClick={confront} className="h-11 rounded-full bg-oxblood text-paper px-5 text-[14px] font-medium">
+          <button onClick={confront} className="h-11 btn bg-cranberry text-white px-5 text-[14.5px] font-semibold">
             Confront Pemberton
           </button>
         )}
         {!st.morselWhyDone && (
-          <button onClick={why} className="h-11 rounded-full border border-line-2 bg-card px-5 text-[14px]">
+          <button onClick={why} className="h-11 btn bg-card px-5 text-[14.5px] font-medium">
             Why are you telling me this?
           </button>
         )}
-        <button onClick={openDoor} className="h-11 rounded-full border border-line-2 bg-card px-5 text-[14px] inline-flex items-center gap-2">
+        <button onClick={openDoor} className="h-11 btn bg-mustard px-5 text-[14.5px] font-medium inline-flex items-center gap-2">
           <Icon name="keyhole" className="w-4 h-4" /> Look through the keyhole
         </button>
       </div>
@@ -402,13 +403,13 @@ const KEYHOLE =
 function Downstairs({ data, st }: { data: WindowData; st: State }) {
   const recent = data.lines.slice(-5);
   return (
-    <div className="baize rounded-[4px] p-5 sm:p-7 grid sm:grid-cols-[minmax(0,300px)_1fr] gap-6 sm:gap-8 items-center">
+    <div className="baize p-5 sm:p-7 grid sm:grid-cols-[minmax(0,300px)_1fr] gap-6 sm:gap-8 items-center">
       <div className="relative mx-auto w-full max-w-[300px] aspect-[2/3]">
         <div
-          className="absolute inset-0 bg-[#1a1712]"
+          className="absolute inset-0 bg-ink"
           style={{ WebkitMaskImage: KEYHOLE, maskImage: KEYHOLE, WebkitMaskSize: "100% 100%", maskSize: "100% 100%" }}
         >
-          <img src="/art/downstairs.jpg" alt="The kitchen below stairs" className="w-full h-full object-cover object-[62%_50%] scale-[1.15]" draggable={false} />
+          <img src="/art/supper.webp" alt="The staff at supper below stairs" className="w-full h-full object-cover object-[50%_60%]" draggable={false} />
         </div>
         <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 font-mono text-[10px] text-paper/50 whitespace-nowrap">
           {SPRITES.downstairs} · {st.busy.supper ? "supper in progress" : "supper"}
@@ -445,10 +446,8 @@ function BaizeDoor({ st, data, goCat }: { st: State; data: WindowData | null; go
     return (
       <div className="h-full grid place-items-center px-6 text-center baize text-paper">
         <div className="max-w-md">
-          <div className="mx-auto w-16 h-24 rounded-full border-2 border-brass/70 grid place-items-center">
-            <Icon name="keyhole" className="w-8 h-8 text-brass-2" />
-          </div>
-          <div className="font-serif text-[36px] leading-tight mt-6">The baize door is shut.</div>
+          <img src="/art/keyhole.webp" alt="" className="w-[200px] mx-auto rounded-full border-2 border-ink select-none" draggable={false} />
+          <div className="font-serif font-medium text-[36px] leading-tight mt-6">The baize door is shut.</div>
           <p className="text-paper/70 text-[15px] mt-2">
             Supper is served below stairs. The family does not go through this door. Someone in this house does.
           </p>
@@ -475,7 +474,7 @@ function BaizeDoor({ st, data, goCat }: { st: State; data: WindowData | null; go
         <div className="flex items-end justify-between gap-4 flex-wrap">
           <div>
             <div className="font-mono text-[11px] tracking-[0.16em] text-muted">BELOW STAIRS · HARVEST SUPPER</div>
-            <h2 className="font-serif text-[40px] sm:text-[48px] leading-none mt-2">
+            <h2 className="font-serif font-medium text-[40px] sm:text-[48px] leading-none mt-2">
               Behind the <span className="serif-italic">baize door</span>
             </h2>
             <p className="text-ink-2 text-[15px] mt-2">You can see who's talking. You can't hear a word.</p>
@@ -486,12 +485,12 @@ function BaizeDoor({ st, data, goCat }: { st: State; data: WindowData | null; go
           </div>
         </div>
 
-        <div className="mt-6 gilt rounded-[6px]">
+        <div className="mt-6 sketch overflow-hidden">
           <Downstairs data={data} st={st} />
         </div>
 
         <div className="grid md:grid-cols-[1fr_340px] gap-5 mt-6">
-          <div className="rounded-[18px] border border-line bg-card">
+          <div className="sketch-soft bg-card">
             <div className="px-5 py-3 border-b border-line flex items-center justify-between">
               <div className="font-serif text-[22px]">Through the keyhole</div>
               <div className="font-mono text-[11px] text-muted">supper/minutes.md</div>
@@ -516,7 +515,7 @@ function BaizeDoor({ st, data, goCat }: { st: State; data: WindowData | null; go
               {data.lines.length === 0 && <div className="text-muted text-[13px] py-2">The table is quiet. Suspiciously.</div>}
             </div>
           </div>
-          <div className="paper rounded-[4px] p-6 border-[8px] border-[#6b4a22]/85 shadow-[0_18px_40px_-24px_rgba(40,20,0,0.7)]">
+          <div className="bg-card sketch p-6 rotate-[0.4deg]">
             <div className="text-center font-serif text-[26px] leading-none">The House Rules</div>
             <div className="w-12 h-px bg-ink/30 mx-auto my-3" />
             <ol className="space-y-1.5 font-serif text-[17.5px] leading-snug">
@@ -730,7 +729,7 @@ export default function App() {
         <div className="px-4">
           <button
             onClick={() => setView("study")}
-            className="w-full h-11 rounded-full bg-brass-2 text-ink text-[14px] font-medium inline-flex items-center justify-center gap-2 hover:bg-[#e2c27e]"
+            className="w-full h-11 btn bg-mustard text-ink text-[14.5px] font-semibold inline-flex items-center justify-center gap-2"
           >
             <Bell className="w-4 h-4" /> Ring for Pemberton
           </button>
